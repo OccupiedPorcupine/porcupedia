@@ -1,4 +1,11 @@
 /* The theme button and its menu. */
+
+/* The script shows the button. Its place is held until then, so that the search
+   field does not move if the page is drawn in between. */
+@media (scripting: enabled) {
+  .theme-picker[hidden] { display: block; visibility: hidden; }
+}
+
 .theme-button { display: flex; align-items: center; gap: 0.45em; min-height: 2.4rem; cursor: pointer; }
 .theme-button svg { width: 1em; height: 1em; fill: currentColor; }
 

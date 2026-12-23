@@ -76,7 +76,7 @@ const themes = [
   // Runs as the header is parsed. A sheet written here holds back the rest of the
   // page, so a saved theme is there for the first paint.
   // The button is shown here too, so that the header never shifts afterwards.
-  if ('popover' in HTMLElement.prototype) document.currentScript.previousElementSibling.hidden = false;
+  if ('popover' in HTMLElement.prototype) document.querySelector('[data-theme-picker]').hidden = false;
   var saved = document.documentElement.dataset.theme;
   if (Object.hasOwn(sheets, saved)) {
     document.write('<link rel="stylesheet" data-sheet="' + saved + '" href="' + sheets[saved] + '">');
