@@ -32,7 +32,12 @@ function tags(data) {
 const created = await pagefind.createIndex({
   forceLanguage: 'en',
   // Article text only: the boxes around it repeat other pages' names.
-  excludeSelectors: ['.infobox', '.recipe', '.relations', '.categories'],
+  excludeSelectors: [
+    '.infobox',
+    '.categories',
+    // Whole sections, so that their headings do not end up in excerpts.
+    ...['recipe', 'related', 'used-in'].map((id) => `section[aria-labelledby="${id}"]`),
+  ],
 });
 check(created);
 const { index } = created;
