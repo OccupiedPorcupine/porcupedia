@@ -49,19 +49,21 @@ test('items are off until switched on, without JavaScript', async ({ browser }) 
   await context.close();
 });
 
-test('focus keeps the direct neighbours and fades the rest', async ({ page }) => {
+test('focus keeps the direct neighbours and fades the rest', async ({ page, browserName }) => {
+  // Safari only tabs to links with Option held, unless the reader asked otherwise.
+  const alt = browserName === 'webkit' ? 'Alt+' : '';
   await page.goto('/map/');
   const opacity = (slug: string) =>
     page.locator(`.map-projects .at-${slug}`).evaluate((el) => getComputedStyle(el).opacity);
   await page.getByRole('region', { name: 'Map drawing' }).focus();
   const first = page.locator('.map-projects a').first();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(`${alt}Tab`);
   await expect(first).toBeFocused();
   await first.blur();
 
   await page.locator('.map-projects .at-tide-clock').focus();
-  await page.keyboard.press('Shift+Tab');
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(`${alt}Shift+Tab`);
+  await page.keyboard.press(`${alt}Tab`);
   expect(await opacity('tide-clock')).toBe('1');
   expect(await opacity('paper-lantern')).toBe('1');
   expect(await opacity('desk-garden')).toBe('0.2');

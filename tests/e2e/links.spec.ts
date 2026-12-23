@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-test('a preview follows the pointer and the keyboard, and Escape closes it', async ({ page }) => {
+test('a preview follows the pointer and the keyboard, and Escape closes it', async ({ page, browserName }) => {
+  // Safari only tabs to links with Option held, unless the reader asked otherwise.
+  const alt = browserName === 'webkit' ? 'Alt+' : '';
   await page.goto('/wiki/paper-lantern/');
   const link = page.locator('a.wikilink', { hasText: 'phase of the moon' });
   const card = page.getByRole('tooltip');
@@ -15,8 +17,8 @@ test('a preview follows the pointer and the keyboard, and Escape closes it', asy
   await expect(card).toBeHidden();
 
   await link.focus();
-  await page.keyboard.press('Shift+Tab');
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(`${alt}Shift+Tab`);
+  await page.keyboard.press(`${alt}Tab`);
   await expect(card).toContainText('Moon phase');
   await page.keyboard.press('Escape');
   await expect(card).toBeHidden();
@@ -45,7 +47,9 @@ test('sprites are hidden from screen readers and stay 16 pixels', async ({ page 
   await page.goto('/wiki/paper-lantern/');
   for (const icon of await page.locator('a.wikilink > .icon, a.page-link > .icon').all()) {
     const box = (await icon.boundingBox())!;
-    expect([box.width, box.height]).toEqual([16, 16]);
+    // Firefox measures in fractions of a pixel.
+    expect(box.width).toBeCloseTo(16, 2);
+    expect(box.height).toBeCloseTo(16, 2);
   }
   await expect(page.locator('a svg.icon:not([aria-hidden="true"])')).toHaveCount(0);
 });
@@ -72,4 +76,9 @@ test('a logo is served from its own file and drawn in the frame', async ({ page 
   expect((await page.request.get('/logos/postbox-service.svg')).ok()).toBe(true);
   // An unloaded reference has an empty box.
   await expect.poll(() => use.evaluate((el) => (el as SVGUseElement).getBBox().width)).toBeGreaterThan(0);
+  // And it is painted: the frame looks different with the logo taken away.
+  const icon = page.locator('.infobox-icon svg.icon');
+  const drawn = await icon.screenshot();
+  await use.evaluate((el) => el.remove());
+  expect((await icon.screenshot()).equals(drawn)).toBe(false);
 });

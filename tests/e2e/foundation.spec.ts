@@ -12,7 +12,8 @@ test('every route can be reached from the main page', async ({ page }) => {
     if (seen.has(path)) continue;
     seen.add(path);
     const response = await page.goto(path);
-    expect(response?.status(), path).toBe(200);
+    // Firefox revisits an image it holds and reports the server's "not modified".
+    expect([200, 304], path).toContain(response?.status());
     queue.push(...(await links(page)));
   }
   const expected = [

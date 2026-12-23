@@ -122,8 +122,9 @@ test('the picker works by touch', async ({ browser }) => {
     await themeButton(page).tap();
     await page.locator('#theme-menu').getByText(names[theme], { exact: true }).tap();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-    // A tap outside closes the menu.
-    await page.touchscreen.tap(195, 60);
+    // A tap outside closes the menu. In the corner, where there is nothing else
+    // to hit: on the search field, Safari's engine also opens search.
+    await page.touchscreen.tap(4, 4);
     await expect(page.getByRole('group', { name: 'Theme' })).toBeHidden();
   }
   await context.close();
@@ -226,8 +227,7 @@ test('printing uses Paper colours', async ({ page }) => {
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });
 
-test('scrolling a long Descent page on a slow processor makes no long task', async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium', 'only Chromium can slow its processor and report long tasks');
+test('scrolling a long Descent page on a slow processor makes no long task', { tag: '@timing' }, async ({ page }) => {
   await open(page, 'descent');
   await page.evaluate(() => {
     const body = document.querySelector('.article-body')!;
@@ -307,7 +307,8 @@ test('the header does not move when the page is drawn before the picker script r
 });
 
 for (const theme of themes) {
-  test(`${theme}: the search field's clear button is grey`, async ({ page }) => {
+  test(`${theme}: the search field's clear button is grey`, async ({ page, browserName }) => {
+    test.skip(browserName === 'firefox', 'Firefox draws no clear button');
     await open(page, theme);
     const field = page.locator('.search-box input');
     // Spaces bring up the button without drawing any text, whose antialiasing can

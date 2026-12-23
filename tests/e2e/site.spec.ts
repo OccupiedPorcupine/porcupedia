@@ -58,6 +58,8 @@ for (const theme of themes) {
     for (const route of routes) {
       await page.goto(route);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      // Leaving while search is still fetching its index reads as a failure in WebKit.
+      await page.waitForLoadState('networkidle');
       for (const width of widths) {
         await page.setViewportSize({ width, height: 800 });
         for (const problem of await clipped(page)) problems.push(`${route} at ${width}: ${problem}`);
