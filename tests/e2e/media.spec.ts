@@ -82,3 +82,34 @@ test('no sample page shifts its layout', async ({ page }) => {
     }
   }
 });
+
+const clock = '/wiki/tide-clock/';
+
+test('a GIF written in the body carries the mark and keeps still under reduced motion', async ({ page, browser, baseURL, request }) => {
+  await page.goto(clock);
+  await loadImages(page);
+  const body = page.locator('.article-body .media-link');
+  await expect(body.locator('.media-mark')).toHaveText('GIF');
+  const animated = await body.locator('img').getAttribute('src');
+  const full = await (await request.get((await body.getAttribute('href'))!)).body();
+  expect((await sharp(full).metadata()).pages).toBeGreaterThan(1);
+  await expect(page.locator('[data-source]')).toHaveCount(0);
+
+  const context = await browser.newContext({ reducedMotion: 'reduce', baseURL: baseURL! });
+  const calm = await context.newPage();
+  const requested: string[] = [];
+  calm.on('request', (r) => requested.push(new URL(r.url()).pathname));
+  await calm.goto(clock);
+  await loadImages(calm);
+  expect(requested).not.toContain(animated);
+  const still = await calm.locator('.article-body .media-link img').evaluate((el: HTMLImageElement) => el.currentSrc);
+  const file = await (await request.get(still)).body();
+  expect((await sharp(file).metadata()).pages ?? 1).toBe(1);
+  await context.close();
+});
+
+test('an SVG works as a page image', async ({ page }) => {
+  await page.goto(clock);
+  await loadImages(page);
+  await expect(page.locator('.gallery img')).toHaveAttribute('src', /\.svg$/);
+});
