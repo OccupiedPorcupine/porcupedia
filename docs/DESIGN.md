@@ -27,6 +27,14 @@ Header: site mark, name, search, theme picker. Wide screens have a left column w
 
 A page with no icon gets a 16 by 16 one-bit sprite generated from its slug: mirrored left to right, always the same for the same slug, drawn as one inline SVG path in `currentColor` with crisp edges. Each page kind has a recognisable silhouette, such as a screen for an app or a gem for a concept, and the slug varies the detail inside it. The sprite sits beside the name wherever the page is linked.
 
+## Logos
+
+A technology or service with a logo shows it in the middle of a thinner chip or cloud, one colour in the theme's ink. The frame stays on the pixel grid; the logo is smoothed, because drawn pixel by pixel in an eight or ten pixel square most are unreadable.
+
+The build writes each logo to `/logos/<slug>.svg` and the drawing points at it, so a logo used many times on a page costs one small cached request.
+
+The logo is `logo.svg` beside the page if there is one, and otherwise the one [Simple Icons](https://simpleicons.org) has under the page's title or slug. Devices, concepts and pages with no logo keep the generated sprite, and a page's own `icon` wins over both. The library's files are CC0; the logos remain their owners' trademarks.
+
 ## Themes
 
 Every theme sets the same custom properties from `tokens.css` and may add decoration. No theme changes the HTML or hides content. The picker shows each as a small drawn swatch with its name. The first visit follows the system light or dark setting, with Paper or Ink.
