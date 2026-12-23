@@ -309,18 +309,24 @@ for (const theme of themes) {
   test(`${theme}: the search field's clear button is grey`, async ({ page }) => {
     await open(page, theme);
     const field = page.locator('.search-box input');
-    // Without focus the button is not drawn, and focus alone opens nothing.
+    // Spaces bring up the button without drawing any text, whose antialiasing can
+    // be tinted on Linux. Without focus the button is not drawn, and focus alone
+    // opens nothing.
     await field.evaluate((input: HTMLInputElement) => {
-      input.value = 'lantern';
+      input.value = '    ';
       input.focus();
     });
     await field.hover();
-    const { data, info } = await sharp(await field.screenshot()).raw().toBuffer({ resolveWithObject: true });
+    const shot = await field.screenshot();
+    const { data, info } = await sharp(shot).raw().toBuffer({ resolveWithObject: true });
     let tinted = 0;
     for (let i = 0; i < data.length; i += info.channels) {
       if (Math.max(data[i]!, data[i + 1]!, data[i + 2]!) - Math.min(data[i]!, data[i + 1]!, data[i + 2]!) > 24) tinted++;
     }
     expect(tinted).toBe(0);
+    // And the button was there to be looked at.
+    await page.addStyleTag({ content: 'input::-webkit-search-cancel-button { visibility: hidden; }' });
+    expect((await field.screenshot()).equals(shot)).toBe(false);
   });
 
   test(`${theme}: the map, search dialog and preview card are grey and fit`, async ({ page }) => {
