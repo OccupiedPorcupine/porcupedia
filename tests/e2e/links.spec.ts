@@ -49,3 +49,18 @@ test('sprites are hidden from screen readers and stay 16 pixels', async ({ page 
   }
   await expect(page.locator('a svg.icon:not([aria-hidden="true"])')).toHaveCount(0);
 });
+
+test("a page's own icon sits on the line of its link, like a drawn sprite", async ({ page }) => {
+  await page.goto('/wiki/paper-lantern/');
+  const own = page.locator('.article-body a.wikilink:has(> img.icon)').first();
+  const drawn = page.locator('.article-body a.wikilink:has(> svg.icon)').first();
+  const offset = (link: typeof own) =>
+    link.evaluate((el) => {
+      const icon = el.querySelector('.icon')!.getBoundingClientRect();
+      const line = el.getClientRects()[0]!;
+      return { x: icon.x - line.x, y: icon.y - line.y };
+    });
+  const [a, b] = [await offset(own), await offset(drawn)];
+  expect(Math.abs(a.x - b.x)).toBeLessThan(1);
+  expect(Math.abs(a.y - b.y)).toBeLessThan(1);
+});
