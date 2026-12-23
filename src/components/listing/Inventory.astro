@@ -1,0 +1,23 @@
+---
+// Projects as slots in a game inventory. The summary shows on hover and focus.
+import type { Project } from '../../lib/wiki.ts';
+import { href } from '../../lib/wiki.ts';
+import Icon from '../Icon.astro';
+
+interface Props {
+  projects: Project[];
+}
+const { projects } = Astro.props;
+---
+
+<ul class="inventory">
+  {projects.map((project) => (
+    <li>
+      <a class="slot-link" href={href(project)} aria-describedby={`tip-${project.slug}`}>
+        <span class="slot-box"><Icon slug={project.slug} size={64} /></span>
+        <span class="slot-name">{project.data.title}</span>
+      </a>
+      <span class="tip" id={`tip-${project.slug}`} role="tooltip">{project.data.summary}</span>
+    </li>
+  ))}
+</ul>
