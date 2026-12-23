@@ -1,0 +1,16 @@
+# Wiki content is private to the machine that hosts it. Never commit it.
+/content/
+/content-*/
+
+node_modules/
+dist/
+.astro/
+.cache/
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+.playwright-mcp/
+.DS_Store
+*.log

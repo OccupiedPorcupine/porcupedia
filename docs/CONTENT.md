@@ -1,0 +1,58 @@
+# Writing content
+
+Everything here is about files in the content folder. The real one, `content/`, is ignored by git and must stay that way. `sample-content/` has the same shape with fictional pages.
+
+```text
+content/
+  projects/<slug>/index.md     one project, with its images beside it
+  items/<slug>/index.md        a technology, service, device or concept
+  site.json                    site title, tagline, featured project slugs
+  capture.json                 optional: screenshots to take, see CAPTURE.md
+```
+
+Slugs are lower case letters, digits and hyphens, and unique across projects and items. Files and folders whose names start with `_` are ignored.
+
+## Project frontmatter
+
+```yaml
+title: Paper Lantern
+summary: One plain sentence, at most 160 characters.
+kind: app          # app, tool, game, bot, library, site, infrastructure, research, coursework, hackathon, experiment
+status: active     # active, finished, paused, archived
+visibility: local  # public, private, local: where the source code lives
+started: 2030-01   # year-month, optional
+updated: 2030-06   # year-month, optional
+icon: ./icon.png   # optional: square; without it a pixel sprite is generated
+hero: { src: ./hero.gif, alt: What it shows, caption: Optional }   # optional
+stats:             # optional: extra infobox rows, at most 8
+  - { label: Platform, value: macOS }
+builtWith: [paper, candle]        # item slugs, the "recipe"
+related:                          # optional
+  - { project: tide-clock, relation: feeds, note: Sends it the moon phase }
+credits:                          # optional: teammates, upstream projects
+  - { name: Original project, url: https://example.com, role: Upstream }
+links:                            # optional
+  - { label: Source, url: https://example.com }
+gallery:                          # optional
+  - { src: ./settings.png, alt: The settings screen, caption: Settings }
+categories: [lighting]            # one or more category slugs
+```
+
+`relation` is one of `part-of`, `runs-on`, `feeds`, `controls`, `shares-code-with`, `based-on`, `replaces`, `related-to`. Write each relation once, on the project it reads naturally from. The other page shows it automatically in reverse, for example "Fed by".
+
+## Item frontmatter
+
+`title`, `summary`, `kind` (`technology`, `service`, `device`, `concept`), and optional `icon`, `links`, `categories`. An item page may have no body: the engine lists every project it is used in.
+
+## Body
+
+Plain Markdown. Start headings at `##`. A project article usually has: an opening paragraph that says what it is, **What it does**, **How it works**, **History**, **Trivia**. Leave out a section that has nothing to say.
+
+- `[[slug]]` links to a page with its icon and title. `[[slug|other words]]` changes the text. A link to a page that does not exist fails the build.
+- `![Alt text](./file.png)` places an image. Every image needs alt text that says what it shows.
+
+## Images and animation
+
+PNG, JPG, WebP, SVG icons, GIF or animated WebP. Use a GIF for anything that is easier to show than say: at most 12 seconds, 960 pixels wide and 8 MB. Screenshots are 1600 pixels wide or less.
+
+Before saving a screenshot, check that it shows no secrets, tokens, addresses, account names, private messages or other people's details. The site may later be reachable from other devices.
