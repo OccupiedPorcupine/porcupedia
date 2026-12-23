@@ -1,5 +1,6 @@
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* The colour is set here too: Firefox gives the root its own tinted white. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; color: var(--fg); }
 body {
   margin: 0;
   background: var(--bg);
