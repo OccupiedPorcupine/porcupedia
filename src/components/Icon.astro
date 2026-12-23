@@ -1,8 +1,9 @@
 ---
-// A page's own icon, or else the sprite for its slug.
+// A page's own icon, or else its logo in a frame, or else the sprite for its slug.
 import { getImage } from 'astro:assets';
-import { spriteBox } from '../lib/icon.ts';
-import { spritePath } from '../lib/sprite.ts';
+import { resolveContentDir } from '../lib/content-dir.ts';
+import { iconBody, spriteBox } from '../lib/icon.ts';
+import { findLogo } from '../lib/logo.ts';
 import { getWiki } from '../lib/wiki.ts';
 
 interface Props {
@@ -17,6 +18,8 @@ const { data } = (await getWiki()).page(slug);
 const card = { 'data-title': data.title, 'data-summary': data.summary };
 // Twice the size, for dense screens.
 const image = data.icon && (await getImage({ src: data.icon, width: Math.min(data.icon.width, size * 2) }));
+const hasLogo =
+  !image && findLogo(resolveContentDir(process.cwd()).dir, { slug, title: data.title, kind: data.kind }) !== undefined;
 ---
 
 {image ? (
@@ -33,9 +36,9 @@ const image = data.icon && (await getImage({ src: data.icon, width: Math.min(dat
     aria-label={label}
     aria-hidden={label ? undefined : 'true'}
     focusable="false"
-    {...card}>
-    <path d={spritePath(slug, data.kind)} />
-  </svg>
+    {...card}
+    set:html={iconBody(slug, data.kind, hasLogo)}
+  />
 )}
 
 <script>

@@ -6,6 +6,7 @@ import { z } from 'astro/zod';
 import { parse as parseYaml } from 'yaml';
 import { bodyRefs } from './body.ts';
 import type { Collection, PageInput, Problem } from './graph.ts';
+import { logoFile, parseLogo } from './logo.ts';
 import { itemSchema, projectSchema, siteSchema, type SiteData } from './schema.ts';
 
 export interface ContentIndex {
@@ -94,6 +95,14 @@ export function readContent(dir: string): ContentIndex {
       d.gallery?.forEach((g, i) => checkImage(source, g.src, `gallery[${i}].src`));
     } else {
       problems.push(...issues(file, parsed.error));
+    }
+
+    if (collection === 'items' && existsSync(logoFile(dir, slug))) {
+      try {
+        parseLogo(readFileSync(logoFile(dir, slug), 'utf8'));
+      } catch (error) {
+        problems.push({ file: shown(logoFile(dir, slug)), field: 'svg', message: (error as Error).message });
+      }
     }
 
     const refs = bodyRefs(body);

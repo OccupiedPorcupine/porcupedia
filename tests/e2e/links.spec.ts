@@ -64,3 +64,12 @@ test("a page's own icon sits on the line of its link, like a drawn sprite", asyn
   expect(Math.abs(a.x - b.x)).toBeLessThan(1);
   expect(Math.abs(a.y - b.y)).toBeLessThan(1);
 });
+
+test('a logo is served from its own file and drawn in the frame', async ({ page }) => {
+  await page.goto('/item/postbox-service/');
+  const use = page.locator('.infobox-icon svg.icon use');
+  await expect(use).toHaveAttribute('href', '/logos/postbox-service.svg#logo');
+  expect((await page.request.get('/logos/postbox-service.svg')).ok()).toBe(true);
+  // An unloaded reference has an empty box.
+  await expect.poll(() => use.evaluate((el) => (el as SVGUseElement).getBBox().width)).toBeGreaterThan(0);
+});
