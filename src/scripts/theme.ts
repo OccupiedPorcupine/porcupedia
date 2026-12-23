@@ -42,9 +42,10 @@ if (picker && 'popover' in picker) {
     for (const radio of radios) radio.checked = radio.value === name;
   };
 
-  // Broadsheet prints pictures as halftone until they have the focus.
+  // Broadsheet prints pictures as halftone until they have the focus. Those in
+  // the infobox and gallery are links; those written in Markdown are not.
   const focusable = (name: string) => {
-    for (const picture of document.querySelectorAll('.media, .article-body p:has(> img:only-child)')) {
+    for (const picture of document.querySelectorAll('.article-body p:has(> img:only-child)')) {
       if (name === 'broadsheet') picture.setAttribute('tabindex', '0');
       else picture.removeAttribute('tabindex');
     }
@@ -84,6 +85,5 @@ if (picker && 'popover' in picker) {
     if (event.persisted && saved()) void show(known(saved()), false);
   });
 
-  picker.hidden = false;
   void show(wanted, false);
 }
