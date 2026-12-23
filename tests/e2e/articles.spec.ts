@@ -74,6 +74,17 @@ test('headings share the paragraph column, and contents follow the opening', asy
   expect(await top('.article-body > p')).toBeLessThan(await top('.toc-inline'));
 });
 
+test('a wide picture stays beside the infobox, with no gap above it', async ({ page }) => {
+  for (const width of [800, 1000, 1200]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/wiki/paper-lantern/');
+    const picture = page.locator('.article-body > p:has(> img)');
+    const before = (await picture.evaluate((el) => el.previousElementSibling!.getBoundingClientRect().bottom));
+    const top = (await picture.boundingBox())!.y;
+    expect(top - before, `${width}`).toBeLessThan(40);
+  }
+});
+
 test('item pages show the recipes they are used in', async ({ page }) => {
   await page.goto('/item/moon-phase/');
   await expect(page.getByRole('heading', { name: 'Used in' })).toBeVisible();

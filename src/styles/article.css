@@ -42,6 +42,8 @@
 .article-body .table-scroll :is(th, td) { min-width: 6em; overflow-wrap: normal; }
 .article-body blockquote { margin: var(--gap) 0; padding: 0 var(--gap); border-left: 3px solid var(--rule); color: var(--muted); }
 .article-body pre { display: flow-root; white-space: pre; }
+/* A wide picture shrinks beside the infobox instead of dropping below it. */
+.article-body > p:has(> img) { display: flow-root; }
 .article-body section[data-footnotes] { clear: both; margin-top: 2rem; border-top: var(--rule-width) solid var(--rule); font-size: 0.9em; }
 .article-body sup { line-height: 0; }
 
