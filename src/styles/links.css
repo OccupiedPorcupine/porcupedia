@@ -1,3 +1,21 @@
-/* Wiki links and sprites. Filled in by the sprites and links issue. */
-.icon { display: inline-block; flex: none; border: 1px solid currentColor; vertical-align: middle; }
-.page-link .icon { margin-right: 0.3em; }
+/* Wiki links, sprites and the preview card. */
+.icon { display: inline-block; flex: none; max-width: none; vertical-align: middle; }
+img.icon { object-fit: contain; image-rendering: auto; }
+
+/* The sprite sits in the link's own padding, so it never wraps away from the
+   first word. */
+.wikilink, .page-link { position: relative; padding-left: 20px; }
+.wikilink > .icon, .page-link > .icon { position: absolute; left: 0; top: calc(0.6em - 8px); width: 16px; height: 16px; }
+
+.preview {
+  position: absolute; z-index: 2; width: min(18rem, calc(100vw - 16px));
+  display: grid; grid-template-columns: 32px 1fr; gap: 0.25rem 0.6rem; align-items: center;
+  padding: 0.6rem; background: var(--bg); color: var(--fg);
+  border: var(--rule-width) solid var(--fg);
+  font: 0.9rem/1.4 var(--font-body); text-align: left;
+}
+.preview .icon { width: 32px; height: 32px; }
+.preview strong { font-family: var(--font-heading); font-size: 1.1rem; font-weight: 400; }
+.preview p { grid-column: 1 / -1; margin: 0; }
+
+@media print { .preview { display: none; } }
