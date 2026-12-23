@@ -80,7 +80,7 @@ test('a wide picture stays beside the infobox, with no gap above it', async ({ p
     await page.goto('/wiki/paper-lantern/');
     const picture = page.locator('.article-body > p:has(> img)');
     const before = (await picture.evaluate((el) => el.previousElementSibling!.getBoundingClientRect().bottom));
-    const top = (await picture.boundingBox())!.y;
+    const top = (await picture.locator('img').boundingBox())!.y;
     expect(top - before, `${width}`).toBeLessThan(40);
   }
 });
