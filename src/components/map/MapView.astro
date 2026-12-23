@@ -1,0 +1,70 @@
+---
+// One drawing of the map. Hover or focus on a node keeps it and its direct
+// neighbours and fades the rest, using rules written here for each node.
+import { layoutMap, nodeHeight, nodeWidth } from '../../lib/map-layout.ts';
+import { getWiki, href } from '../../lib/wiki.ts';
+import Icon from '../Icon.astro';
+import Arrow from './Arrow.astro';
+import type { LineKind } from './kinds.ts';
+import Line from './Line.astro';
+
+export interface Link {
+  from: string;
+  to: string;
+  kind: LineKind;
+}
+interface Props {
+  name: string;
+  label: string;
+  slugs: string[];
+  links: Link[];
+}
+const { name, label, slugs, links } = Astro.props;
+const wiki = await getWiki();
+const layout = layoutMap(slugs, links);
+const marker = `${name}-arrow`;
+
+const near = new Map(slugs.map((slug) => [slug, new Set([slug])]));
+for (const { from, to } of links) {
+  near.get(from)!.add(to);
+  near.get(to)!.add(from);
+}
+const nearClasses = (slug: string) => [...near.get(slug)!].sort().map((other) => `by-${other}`).join(' ');
+const css = layout.nodes
+  .filter((node) => node.connected)
+  .map(({ id }) => {
+    const active = `.${name}:has(.at-${id}:is(:hover,:focus-visible))`;
+    return `${active} :is(.node,.line):not(.by-${id}){opacity:.2}${active} .node.by-${id} rect{stroke-width:3}`;
+  })
+  .join('');
+---
+
+<svg
+  class={name}
+  viewBox={`0 0 ${layout.width} ${layout.height}`}
+  width={layout.width}
+  height={layout.height}
+  role="group"
+  aria-label={label}>
+  <style is:inline set:html={css}></style>
+  <defs><Arrow id={marker} /></defs>
+  {links.map((link, i) => (
+    <Line kind={link.kind} points={layout.lines[i]!} marker={marker} class={`by-${link.from} by-${link.to}`} />
+  ))}
+  {layout.apartY !== undefined && <text class="apart" x="8" y={layout.apartY}>Not connected</text>}
+  {layout.nodes.map(({ id, x, y }) => {
+    const page = wiki.page(id);
+    return (
+      <a class={`node node-${page.collection} at-${id} ${nearClasses(id)}`} href={href(page)}>
+        <title>{page.data.title}</title>
+        <rect x={x} y={y} width={nodeWidth} height={nodeHeight}></rect>
+        <foreignObject x={x} y={y} width={nodeWidth} height={nodeHeight}>
+          <div class="node-face">
+            <Icon slug={id} size={32} />
+            <span class="node-name">{page.data.title}</span>
+          </div>
+        </foreignObject>
+      </a>
+    );
+  })}
+</svg>
