@@ -1,9 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
 import { href } from '../lib/graph.ts';
+import '../styles/listing.css';
 ---
 
 <Base title="Not found">
-  <h1>Not found</h1>
-  <p>No page has this address. Go to the <a href={href('home')}>main page</a> or <a href={href('all')}>all pages</a>.</p>
+  <div class="listing">
+    <h1>Not found</h1>
+    <p>No page has this address.</p>
+    <ul>
+      <li><a href={href('search')}>Search the wiki</a></li>
+      <li><a href={href('home')}>Go to the main page</a></li>
+      <li><a href={href('all')}>See all pages</a></li>
+    </ul>
+  </div>
 </Base>

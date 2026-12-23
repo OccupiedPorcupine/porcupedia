@@ -1,7 +1,10 @@
 ---
+import Inventory from '../../components/listing/Inventory.astro';
+import { plural, sentenceList } from '../../components/listing/listing.ts';
 import PageLink from '../../components/PageLink.astro';
 import Base from '../../layouts/Base.astro';
 import { getWiki, type Category } from '../../lib/wiki.ts';
+import '../../styles/listing.css';
 
 export async function getStaticPaths() {
   const { categories } = await getWiki();
@@ -11,9 +14,38 @@ interface Props {
   category: Category;
 }
 const { category } = Astro.props;
+const wiki = await getWiki();
+const slugs = new Set(category.members.map((m) => m.slug));
+// Both lists are sorted by title already.
+const projects = wiki.projects.filter((p) => slugs.has(p.slug));
+const items = wiki.items.filter((p) => slugs.has(p.slug));
+const counts = [
+  projects.length > 0 && plural(projects.length, 'project'),
+  items.length > 0 && plural(items.length, 'item'),
+].filter((part): part is string => Boolean(part));
 ---
 
-<Base title={category.title}>
-  <h1>Category: {category.title}</h1>
-  <ul>{category.members.map((m) => <li><PageLink slug={m.slug} /></li>)}</ul>
+<Base title={category.title} description={`Pages in the category ${category.title}.`}>
+  <div class="listing">
+    <h1>Category: {category.title}</h1>
+    <p>{sentenceList(counts)}.</p>
+    {projects.length > 0 && (
+      <section aria-labelledby="projects">
+        <h2 id="projects">Projects</h2>
+        <Inventory projects={projects} />
+      </section>
+    )}
+    {items.length > 0 && (
+      <section aria-labelledby="items">
+        <h2 id="items">Items</h2>
+        <ul class="facts">
+          {items.map((item) => (
+            <li>
+              <PageLink slug={item.slug} />: <span>{item.data.summary}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
 </Base>

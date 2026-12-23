@@ -1,27 +1,128 @@
 ---
+import Icon from '../components/Icon.astro';
+import { capitalise, month } from '../components/article/format.ts';
+import Inventory from '../components/listing/Inventory.astro';
+import {
+  dayNumber, groupBy, lastChange, ofTheDay, plural, recent, rotation, sentenceList,
+} from '../components/listing/listing.ts';
+import Media from '../components/Media.astro';
 import PageLink from '../components/PageLink.astro';
 import Base from '../layouts/Base.astro';
-import { getWiki, href } from '../lib/wiki.ts';
+import { projectKinds, statuses } from '../lib/schema.ts';
+import { getWiki, href, type Project } from '../lib/wiki.ts';
+import '../styles/listing.css';
 
-const { site, projects, items, categories } = await getWiki();
-const featured = site.featured;
+const wiki = await getWiki();
+const { site, projects, items, pages, categories } = wiki;
+
+const today = dayNumber(new Date());
+const featuredSlug = ofTheDay(site.featured, today);
+const featured = projects.find((p) => p.slug === featuredSlug);
+const updated = recent(projects, 5);
+const known = rotation(pages.filter((p) => p.slug !== featuredSlug), today, 4);
+
+const counts = [
+  projects.length > 0 && plural(projects.length, 'project'),
+  items.length > 0 && plural(items.length, 'item'),
+  categories.length > 0 && plural(categories.length, 'category', 'categories'),
+].filter((part): part is string => Boolean(part));
+
+const facets = [
+  { title: 'By kind', groups: groupBy(projectKinds, projects, (p: Project) => p.data.kind) },
+  { title: 'By status', groups: groupBy(statuses, projects, (p: Project) => p.data.status) },
+];
 ---
 
 <Base>
-  <h1>{site.title}</h1>
-  <p>{site.tagline}</p>
-  {featured.length > 0 && (
-    <>
-    <h2>Featured</h2>
-    <ul>{featured.map((slug) => <li><PageLink slug={slug} /></li>)}</ul>
-    </>
-  )}
-  <h2>Projects</h2>
-  <ul>{projects.map((p) => <li><PageLink slug={p.slug} />: {p.data.summary}</li>)}</ul>
-  <h2>Items</h2>
-  <ul>{items.map((p) => <li><PageLink slug={p.slug} /></li>)}</ul>
-  <h2>Categories</h2>
-  <ul>
-    {categories.map((c) => <li><a href={href({ collection: 'categories', slug: c.slug })}>{c.title}</a></li>)}
-  </ul>
+  <div class="listing portal">
+    <div class="welcome">
+      <h1>Welcome to {site.title}</h1>
+      {site.tagline && <p class="tagline">{site.tagline}</p>}
+      {counts.length > 0 && (
+        <p class="counts">
+          {sentenceList(counts)}. <a href={href('all')}>Browse all pages</a>.
+        </p>
+      )}
+    </div>
+
+    {(featured || updated.length > 0 || known.length > 0) && (
+      <div class="boxes">
+        {featured && (
+          <section class="box featured" aria-labelledby="featured">
+            <h2 id="featured">Featured project</h2>
+            {featured.data.hero ? (
+              <Media {...featured.data.hero} priority />
+            ) : (
+              <span class="featured-icon"><Icon slug={featured.slug} size={128} /></span>
+            )}
+            <h3><PageLink slug={featured.slug} /></h3>
+            <p>{featured.data.summary}</p>
+          </section>
+        )}
+        {known.length > 0 && (
+          <section class="box" aria-labelledby="did-you-know">
+            <h2 id="did-you-know">Did you know</h2>
+            <ul class="facts">
+              {known.map((page) => (
+                <li>
+                  <PageLink slug={page.slug} />: <span>{page.data.summary}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {updated.length > 0 && (
+          <section class="box" aria-labelledby="recently-updated">
+            <h2 id="recently-updated">Recently updated</h2>
+            <ul class="recent">
+              {updated.map((project) => (
+                <li>
+                  <PageLink slug={project.slug} />
+                  <time datetime={lastChange(project)}>{month(lastChange(project)!)}</time>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    )}
+
+    {projects.length > 0 && (
+      <section aria-labelledby="inventory">
+        <h2 id="inventory">Inventory</h2>
+        <Inventory projects={projects} />
+      </section>
+    )}
+
+    {(projects.length > 0 || categories.length > 0) && (
+      <section aria-labelledby="browse">
+        <h2 id="browse">Browse</h2>
+        <div class="facets">
+          {facets.filter((facet) => facet.groups.length > 0).map((facet) => (
+            <div>
+              <h3>{facet.title}</h3>
+              {facet.groups.map((group) => (
+                <details>
+                  <summary>{capitalise(group.key)} ({group.entries.length})</summary>
+                  <ul>{group.entries.map((p) => <li><PageLink slug={p.slug} /></li>)}</ul>
+                </details>
+              ))}
+            </div>
+          ))}
+          {categories.length > 0 && (
+            <div>
+              <h3>By category</h3>
+              <ul class="category-list">
+                {categories.map((c) => (
+                  <li>
+                    <a href={href({ collection: 'categories', slug: c.slug })}>{c.title}</a> ({c.members.length})
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+    )}
+  </div>
 </Base>

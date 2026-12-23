@@ -9,7 +9,7 @@
 | Markdown | Astro's default Sätteri processor | Fast; `[[wiki links]]` need one small plugin |
 | Images | `astro:assets` with sharp | Responsive WebP. Animated GIFs come out as animated WebP |
 | Search | Pagefind | Index is built after the site and loaded only when search opens |
-| Serving | Caddy in Docker | Same container locally and on a home server, on amd64 and arm64 |
+| Serving | Caddy in Docker | Serves the built folder on this computer. Hosting on a server is a later, separate issue |
 | Tests | Node test runner, Playwright, axe | |
 
 Node 22.23.4 or newer, pnpm. Everything must work from a folder whose path contains spaces and square brackets, for example `/tmp/[01] my dir/porcupedia`. Always build paths with `node:path` and `fileURLToPath`, and never pass an absolute path to a glob without escaping it.
@@ -70,7 +70,7 @@ The foundation issue creates these with final signatures. Later issues fill in s
 | Map | `src/pages/map.astro`, `src/lib/map-layout.ts`, `src/components/map/`, `src/styles/map.css` |
 | Search | `src/pages/search.astro`, `src/components/SearchBox.astro`, `src/scripts/search.ts`, `src/styles/search.css`, `scripts/post/10-search.mjs` |
 | Media and capture | `src/components/Media.astro`, `src/styles/media.css`, `scripts/capture.mjs`, `docs/CAPTURE.md` |
-| Hosting | `Dockerfile`, `Caddyfile`, `compose.yml`, `scripts/post/90-compress.mjs`, `docs/HOSTING.md` |
+| Hosting | `Dockerfile`, `Caddyfile`, `compose.yml`, `docs/HOSTING.md` |
 
 Each area owns the tests named after it, such as `tests/unit/sprite.test.ts` or `tests/e2e/themes.spec.ts`.
 

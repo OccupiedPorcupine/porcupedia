@@ -1,12 +1,36 @@
 ---
+import { capitalise } from '../components/article/format.ts';
+import { byLetter, plural } from '../components/listing/listing.ts';
 import PageLink from '../components/PageLink.astro';
 import Base from '../layouts/Base.astro';
 import { getWiki } from '../lib/wiki.ts';
+import '../styles/listing.css';
 
 const { pages } = await getWiki();
+const letters = byLetter(pages);
 ---
 
 <Base title="All pages">
-  <h1>All pages</h1>
-  <ul>{pages.map((p) => <li><PageLink slug={p.slug} /></li>)}</ul>
+  <div class="listing">
+    <h1>All pages</h1>
+    <p>{plural(pages.length, 'page')}, A to Z.</p>
+    {letters.length > 1 && (
+      <nav class="letters" aria-label="Jump to letter">
+        <ul>{letters.map((group) => <li><a href={`#${group.id}`}>{group.letter}</a></li>)}</ul>
+      </nav>
+    )}
+    {letters.map((group) => (
+      <section aria-labelledby={group.id}>
+        <h2 id={group.id}>{group.letter}</h2>
+        <ul class="index">
+          {group.entries.map((page) => (
+            <li>
+              <PageLink slug={page.slug} />
+              <span class="kind">{capitalise(page.data.kind)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
 </Base>

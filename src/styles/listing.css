@@ -1,0 +1,50 @@
+/* Main page, inventory grid and listings. Colours come from the theme tokens. */
+
+/* Listings are not running text, so they may use the whole column. */
+main:has(.listing) { max-width: none; }
+.listing p { max-width: var(--measure); }
+
+.boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--gap); align-items: start; }
+.box { border: var(--rule-width) solid var(--rule); padding: 0 var(--gap) var(--gap); min-width: 0; }
+.box h2 { font-size: 1.25rem; }
+.box ul { margin: 0; padding-left: 1.2em; }
+.box li + li, .facts li + li { margin-top: 0.4em; }
+.featured .media img { display: block; margin: 0 auto; max-height: 20rem; width: auto; }
+.featured-icon .icon { display: block; margin: 0 auto; }
+.recent time { display: block; color: var(--muted); font-size: 0.9em; }
+
+.inventory {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: var(--gap) 0.5rem;
+  list-style: none;
+  margin: var(--gap) 0;
+  padding: 0;
+}
+.inventory li { min-width: 0; }
+.slot-link { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; text-align: center; text-decoration: none; }
+.slot-box {
+  display: grid; place-items: center;
+  width: 5.5rem; height: 5.5rem;
+  border: var(--rule-width) solid var(--rule);
+  background: var(--panel);
+}
+.slot-box .icon { display: block; }
+.slot-name { font-size: 0.9em; line-height: 1.3; max-width: 100%; overflow-wrap: anywhere; }
+.slot-link:hover .slot-box, .slot-link:focus-visible .slot-box { outline: 2px solid var(--fg); outline-offset: -2px; }
+.slot-link:hover .slot-name, .slot-link:focus-visible .slot-name { text-decoration: underline; }
+
+.facets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--gap); align-items: start; }
+.facets summary { cursor: pointer; padding: 0.2em 0; }
+.category-list { list-style: none; margin: 0; padding: 0; }
+
+.letters ul { display: flex; flex-wrap: wrap; gap: 0.35rem; list-style: none; margin: 0; padding: 0; }
+.letters a { display: inline-block; min-width: 2rem; padding: 0.2em 0.4em; border: var(--rule-width) solid var(--rule); text-align: center; text-decoration: none; }
+.index { list-style: none; margin: 0; padding: 0; columns: 18rem; }
+.index li { break-inside: avoid; padding: 0.15em 0; }
+.index .kind { margin-left: 0.5em; color: var(--muted); font-size: 0.85em; }
+.facts { padding-left: 1.2em; max-width: var(--measure); }
+
+@media print {
+  .letters { display: none; }
+}
