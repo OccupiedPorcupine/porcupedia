@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
+import { bodyImages } from './src/lib/body-images.ts';
 import { resolveContentDir } from './src/lib/content-dir.ts';
 import { wikilinks } from './src/lib/wikilinks.ts';
 
@@ -27,6 +28,6 @@ export default defineConfig({
   markdown: {
     // Highlighting themes are coloured; the interface is black and white.
     syntaxHighlight: false,
-    processor: satteri({ mdastPlugins: [wikilinks(content.dir)] }),
+    processor: satteri({ mdastPlugins: [wikilinks(content.dir), bodyImages] }),
   },
 });
