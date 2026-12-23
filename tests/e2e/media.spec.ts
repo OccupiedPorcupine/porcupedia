@@ -88,7 +88,8 @@ const clock = '/wiki/tide-clock/';
 test('a GIF written in the body carries the mark and keeps still under reduced motion', async ({ page, browser, baseURL, request }) => {
   await page.goto(clock);
   await loadImages(page);
-  const body = page.locator('.article-body .media-link');
+  const swinging = { name: 'The hand swinging from high water to low' };
+  const body = page.getByRole('link', swinging);
   await expect(body.locator('.media-mark')).toHaveText('GIF');
   const animated = await body.locator('img').getAttribute('src');
   const full = await (await request.get((await body.getAttribute('href'))!)).body();
@@ -102,7 +103,7 @@ test('a GIF written in the body carries the mark and keeps still under reduced m
   await calm.goto(clock);
   await loadImages(calm);
   expect(requested).not.toContain(animated);
-  const still = await calm.locator('.article-body .media-link img').evaluate((el: HTMLImageElement) => el.currentSrc);
+  const still = await calm.getByRole('link', swinging).locator('img').evaluate((el: HTMLImageElement) => el.currentSrc);
   const file = await (await request.get(still)).body();
   expect((await sharp(file).metadata()).pages ?? 1).toBe(1);
   await context.close();
