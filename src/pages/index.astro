@@ -1,0 +1,27 @@
+---
+import PageLink from '../components/PageLink.astro';
+import Base from '../layouts/Base.astro';
+import { getWiki, href } from '../lib/wiki.ts';
+
+const { site, projects, items, categories } = await getWiki();
+const featured = site.featured;
+---
+
+<Base>
+  <h1>{site.title}</h1>
+  <p>{site.tagline}</p>
+  {featured.length > 0 && (
+    <>
+    <h2>Featured</h2>
+    <ul>{featured.map((slug) => <li><PageLink slug={slug} /></li>)}</ul>
+    </>
+  )}
+  <h2>Projects</h2>
+  <ul>{projects.map((p) => <li><PageLink slug={p.slug} />: {p.data.summary}</li>)}</ul>
+  <h2>Items</h2>
+  <ul>{items.map((p) => <li><PageLink slug={p.slug} /></li>)}</ul>
+  <h2>Categories</h2>
+  <ul>
+    {categories.map((c) => <li><a href={href({ collection: 'categories', slug: c.slug })}>{c.title}</a></li>)}
+  </ul>
+</Base>

@@ -1,0 +1,12 @@
+---
+import PageLink from '../components/PageLink.astro';
+import Base from '../layouts/Base.astro';
+import { getWiki } from '../lib/wiki.ts';
+
+const { pages } = await getWiki();
+---
+
+<Base title="All pages">
+  <h1>All pages</h1>
+  <ul>{pages.map((p) => <li><PageLink slug={p.slug} /></li>)}</ul>
+</Base>

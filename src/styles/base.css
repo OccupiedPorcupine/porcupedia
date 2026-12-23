@@ -1,0 +1,50 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--text-size);
+  line-height: var(--line);
+  overflow-wrap: break-word;
+}
+h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: 400; line-height: 1.25; }
+h1, h2 { border-bottom: var(--rule-width) solid var(--rule); padding-bottom: 0.2em; }
+a { color: var(--link); text-underline-offset: 0.15em; }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+img, svg, video { max-width: 100%; height: auto; }
+table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+th, td { border: var(--rule-width) solid var(--rule); padding: 0.3em 0.6em; text-align: left; vertical-align: top; }
+pre { overflow-x: auto; padding: var(--gap); background: var(--panel); border: var(--rule-width) solid var(--rule); }
+code, kbd, pre { font-family: var(--font-mono); font-size: 0.9em; }
+input, button, select { font: inherit; color: inherit; background: var(--bg); border: var(--rule-width) solid var(--rule); border-radius: 0; padding: 0.35em 0.6em; }
+figure { margin: var(--gap) 0; }
+figcaption { color: var(--muted); font-size: 0.9em; }
+
+.skip { position: absolute; left: -999rem; }
+.skip:focus { left: var(--gap); top: var(--gap); background: var(--bg); padding: 0.5em; z-index: 1; }
+
+.site-header {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap);
+  padding: 0.6rem var(--gap);
+  border-bottom: var(--rule-width) solid var(--rule);
+}
+.site-name { font-family: var(--font-heading); font-size: 1.4rem; text-decoration: none; margin-right: auto; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); padding: 0 var(--gap); max-width: 90rem; margin: 0 auto; }
+.sidebar { padding-top: var(--gap); }
+.sidebar ul { list-style: none; margin: 0; padding: 0; }
+.sidebar nav > ul { display: flex; flex-wrap: wrap; gap: var(--gap); }
+main { min-width: 0; max-width: var(--measure); width: 100%; }
+.site-footer { border-top: var(--rule-width) solid var(--rule); margin-top: 3rem; padding: var(--gap); color: var(--muted); font-size: 0.9em; }
+
+@media (min-width: 60rem) {
+  .layout { grid-template-columns: 12rem minmax(0, 1fr); gap: 2rem; }
+  .sidebar nav > ul { display: block; }
+}
+
+@media print {
+  .site-header form, .sidebar, .skip { display: none; }
+  .layout { display: block; }
+  main { max-width: none; }
+}

@@ -1,0 +1,71 @@
+---
+// A plain version. The articles issue builds the infobox, recipe and contents.
+import { render } from 'astro:content';
+import Media from '../../components/Media.astro';
+import PageLink from '../../components/PageLink.astro';
+import Base from '../../layouts/Base.astro';
+import { getWiki, href, categoryTitle, type Project } from '../../lib/wiki.ts';
+
+export async function getStaticPaths() {
+  const { projects } = await getWiki();
+  return projects.map((project) => ({ params: { project: project.slug }, props: { project } }));
+}
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const { data, slug, entry } = project;
+const { relationsOf } = await getWiki();
+const related = relationsOf(slug);
+const { Content } = await render(entry);
+---
+
+<Base title={data.title} description={data.summary} searchable>
+  <h1>{data.title}</h1>
+  <p>{data.summary}</p>
+  {data.hero && <Media {...data.hero} priority />}
+  <table>
+    <tbody>
+      <tr><th scope="row">Kind</th><td>{data.kind}</td></tr>
+      <tr><th scope="row">Status</th><td>{data.status}</td></tr>
+      <tr><th scope="row">Source</th><td>{data.visibility}</td></tr>
+      {data.started && <tr><th scope="row">Started</th><td>{data.started}</td></tr>}
+      {data.updated && <tr><th scope="row">Updated</th><td>{data.updated}</td></tr>}
+      {data.stats.map((s) => <tr><th scope="row">{s.label}</th><td>{s.value}</td></tr>)}
+      {data.links.length > 0 && (
+        <tr><th scope="row">Links</th><td>{data.links.map((l) => <div><a href={l.url}>{l.label}</a></div>)}</td></tr>
+      )}
+    </tbody>
+  </table>
+  <Content />
+  {data.builtWith.length > 0 && (
+    <>
+    <h2>Built with</h2>
+    <ul>{data.builtWith.map((s) => <li><PageLink slug={s} /></li>)}</ul>
+    </>
+  )}
+  {related.length > 0 && (
+    <>
+    <h2>Related</h2>
+    <ul>{related.map((r) => <li>{r.label}: <PageLink slug={r.slug} />{r.note && ` (${r.note})`}</li>)}</ul>
+    </>
+  )}
+  {data.gallery.length > 0 && (
+    <>
+    <h2>Gallery</h2>
+    {data.gallery.map((picture) => <Media {...picture} />)}
+    </>
+  )}
+  {data.credits.length > 0 && (
+    <>
+    <h2>Credits</h2>
+    <ul>
+      {data.credits.map((c) => <li>{c.url ? <a href={c.url}>{c.name}</a> : c.name}{c.role && `, ${c.role}`}</li>)}
+    </ul>
+    </>
+  )}
+  <p>
+    Categories:{' '}
+    {data.categories.map((c) => <a href={href({ collection: 'categories', slug: c })}>{categoryTitle(c)}</a>).flatMap((a, i) => (i ? [', ', a] : [a]))}
+  </p>
+</Base>

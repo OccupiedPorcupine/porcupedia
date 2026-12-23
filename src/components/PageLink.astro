@@ -1,0 +1,13 @@
+---
+import { getWiki, href } from '../lib/wiki.ts';
+import Icon from './Icon.astro';
+
+interface Props {
+  slug: string;
+  label?: string;
+}
+const { slug, label } = Astro.props;
+const page = (await getWiki()).page(slug);
+---
+
+<a class="page-link" href={href(page)}><Icon slug={slug} size={16} />{label ?? page.data.title}</a>
