@@ -1,0 +1,18 @@
+---
+// One line in the pattern of its kind. "Shares code with" is a double line.
+import { symmetric, type LineKind } from './kinds.ts';
+
+interface Props {
+  kind: LineKind;
+  points: [number, number][];
+  marker: string;
+  class?: string;
+}
+const { kind, points, marker, class: extra = '' } = Astro.props;
+const d = points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x} ${y}`).join('');
+---
+
+<g class={`line line-${kind} ${extra}`.trim()}>
+  <path class="stroke" d={d} marker-end={symmetric(kind) ? undefined : `url(#${marker})`}></path>
+  {kind === 'shares-code-with' && <path class="core" d={d}></path>}
+</g>
