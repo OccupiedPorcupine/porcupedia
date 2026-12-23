@@ -58,3 +58,10 @@ test('works without JavaScript and fits a narrow screen', async ({ browser }) =>
   }
   await context.close();
 });
+
+test('the tab icons are served', async ({ page, request }) => {
+  await page.goto('/');
+  const icons = await page.locator('link[rel="icon"]').evaluateAll((all) => all.map((el) => el.getAttribute('href')!));
+  expect(icons).toEqual(['/favicon-32.png', '/favicon.svg']);
+  for (const icon of icons) expect((await request.get(icon)).status(), icon).toBe(200);
+});
