@@ -89,3 +89,18 @@ test('print keeps the infobox and drops navigation', async ({ page }) => {
     await expect(page.locator(hidden)).toBeHidden();
   }
 });
+
+test('on a small screen only the first paragraph comes before the infobox', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/wiki/paper-lantern/');
+  // The sample page has one opening paragraph, so give it a second.
+  await page.locator('.toc-inline').evaluate((contents) => {
+    const second = document.createElement('p');
+    second.id = 'second';
+    second.textContent = 'A second opening paragraph.';
+    contents.after(second);
+  });
+  const top = async (selector: string) => (await page.locator(selector).first().boundingBox())!.y;
+  expect(await top('.article-body > .infobox + p')).toBeLessThan(await top('.infobox'));
+  expect(await top('#second')).toBeGreaterThan(await top('.toc-inline'));
+});
