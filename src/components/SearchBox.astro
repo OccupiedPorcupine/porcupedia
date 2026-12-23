@@ -1,8 +1,40 @@
 ---
-// Stub: a plain form that opens the search page. The search issue enhances it.
+// A plain form that opens the search page. With JavaScript it opens a dialog
+// instead, and the search code is fetched only then.
 import { href } from '../lib/graph.ts';
+import '../styles/search.css';
+
+// The dev server compiles the source; a build gets the file written by
+// scripts/post/10-search.mjs. Either way the opener stays under 1 KB, which a
+// bundled dynamic import would not.
+const code = import.meta.env.DEV ? '/src/scripts/search.ts' : '/search-ui.js';
 ---
 
 <form class="search-box" role="search" action={href('search')} method="get">
-  <input type="search" name="q" aria-label="Search the wiki" placeholder="Search" />
+  <input type="search" name="q" aria-label="Search the wiki" placeholder="Search" autocomplete="off" />
 </form>
+
+<script is:inline define:vars={{ code }}>
+  const form = document.querySelector('.search-box');
+  const input = form.querySelector('input');
+  const load = () => import(code);
+  // If the code cannot load, the form still leads to the search page.
+  const open = () => load().then((search) => search.openDialog(input), () => form.submit());
+
+  input.addEventListener('focus', () => load().then((search) => search.warm(), () => {}));
+  input.addEventListener('click', open);
+  input.addEventListener('input', open);
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    open();
+  });
+  addEventListener('keydown', (event) => {
+    const command = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
+    const slash =
+      event.key === '/' && !event.ctrlKey && !event.metaKey &&
+      !event.target.closest('input, textarea, select, [contenteditable]');
+    if (!command && !slash) return;
+    event.preventDefault();
+    open();
+  });
+</script>
