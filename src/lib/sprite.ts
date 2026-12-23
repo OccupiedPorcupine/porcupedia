@@ -1,6 +1,7 @@
 // A 16 by 16 one-bit picture for a page with no icon of its own: a hand-drawn
 // silhouette for its kind, with detail taken from a hash of its slug. Pure, and
 // the same everywhere for the same slug.
+import type { logoKinds } from './logo.ts';
 import type { itemKinds, projectKinds } from './schema.ts';
 
 export type SpriteKind = (typeof projectKinds)[number] | (typeof itemKinds)[number];
@@ -23,6 +24,17 @@ export const silhouettes: Record<SpriteKind, string> = {
   service: '........ ........ .....### ....#.?? ..##.??? .#..???? #..????? #..????? #..????? #..????? #....... .####### ........ ....#.#. ...#.#.. ........',
   device: '..###### ..#..... ..#.???? ..#.???? ..#.???? ..#.???? ..#.???? ..#.???? ..#.???? ..#.???? ..#.???? ..#..... ..#...## ..#..... ..###### ........',
   concept: '........ ........ ...##### ..#.???? .#.????? ######## .#.????? ..#.???? ..#.???? ...#.??? ....#.?? .....#.? ......#. .......# ........ ........',
+};
+
+// The frames a logo sits in: the chip and the cloud again, drawn thinner and
+// emptied for a logo: a square of ten pixels in the chip, of eight in the cloud.
+export const logoFrames: Record<(typeof logoKinds)[number], string> = {
+  technology:
+    'M4 0h1v1h-1zM7 0h2v1h-2zM11 0h1v1h-1zM1 1h14v1h-14zM1 2h1v12h-1zM14 2h1v12h-1zM1 14h14v1h-14z' +
+    'M4 15h1v1h-1zM7 15h2v1h-2zM11 15h1v1h-1zM0 4h1v1h-1zM0 7h1v2h-1zM0 11h1v1h-1zM15 4h1v1h-1zM15 7h1v2h-1zM15 11h1v1h-1z',
+  service:
+    'M5 1h6v1h-6zM4 2h1v1h-1zM11 2h1v1h-1zM2 3h2v1h-2zM12 3h2v1h-2zM1 4h1v1h-1zM14 4h1v1h-1zM0 5h1v1h-1zM15 5h1v1h-1zM0 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1z' +
+    'M0 9h1v1h-1zM15 9h1v1h-1zM0 10h1v1h-1zM15 10h1v1h-1zM0 11h1v1h-1zM15 11h1v1h-1zM1 12h14v1h-14zM4 14h1v1h-1zM6 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM10 15h1v1h-1zM12 15h1v1h-1z',
 };
 
 /** FNV-1a. */

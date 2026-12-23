@@ -8,6 +8,7 @@ import { wikiLinkPattern } from './body.ts';
 import { listPages, splitFrontmatter } from './content-index.ts';
 import { href, type PageRef } from './graph.ts';
 import { escapeAttribute, spriteSvg } from './icon.ts';
+import { findLogo } from './logo.ts';
 import { silhouettes, type SpriteKind } from './sprite.ts';
 
 interface Target extends PageRef {
@@ -106,7 +107,7 @@ export function wikilinks(contentDir: string) {
             data: { hProperties: { class: 'icon', width: 32, height: 32, ...card } },
           });
         } else {
-          parts.push({ type: 'html', value: spriteSvg(page.slug, page.kind, card) });
+          parts.push({ type: 'html', value: spriteSvg(page.slug, page.kind, card, findLogo(contentDir, page) !== undefined) });
         }
         parts.push({ type: 'text', value: match[2]?.trim() || page.title }, { type: 'html', value: '</a>' });
         last = match.index + match[0].length;
