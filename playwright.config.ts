@@ -13,6 +13,13 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${port}` },
   projects: [
     { name: 'chromium', use: devices['Desktop Chrome'], testIgnore: 'hosting.spec.ts' },
+    // CI runs these too. Elsewhere, ask with E2E_ALL=1 once they are installed.
+    ...(process.env['CI'] || process.env['E2E_ALL']
+      ? [
+          { name: 'firefox', use: devices['Desktop Firefox'], testIgnore: 'hosting.spec.ts' },
+          { name: 'webkit', use: devices['Desktop Safari'], testIgnore: 'hosting.spec.ts' },
+        ]
+      : []),
     // After the rest: starting a container changes the machine's network, and on
     // Linux the browser then drops whatever page it is loading.
     { name: 'hosting', use: devices['Desktop Chrome'], testMatch: 'hosting.spec.ts', dependencies: ['chromium'] },

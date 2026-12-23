@@ -27,10 +27,16 @@ jobs:
           check-latest: true
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
       # Package mirrors are sometimes very slow. Without ffmpeg one test is skipped.
       - name: Install ffmpeg, for the recording test
         run: sudo apt-get install -y --no-install-recommends ffmpeg
         timeout-minutes: 2
         continue-on-error: true
       - run: pnpm verify
+      # Mobile settings, against the real server. Fetched for this step only.
+      - name: Lighthouse
+        run: |
+          docker compose up -d --build --wait web
+          node scripts/lighthouse.mjs http://localhost:8080
+          docker compose down

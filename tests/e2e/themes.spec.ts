@@ -226,7 +226,8 @@ test('printing uses Paper colours', async ({ page }) => {
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });
 
-test('scrolling a long Descent page on a slow processor makes no long task', async ({ page }) => {
+test('scrolling a long Descent page on a slow processor makes no long task', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium can slow its processor and report long tasks');
   await open(page, 'descent');
   await page.evaluate(() => {
     const body = document.querySelector('.article-body')!;
