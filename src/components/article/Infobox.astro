@@ -1,0 +1,43 @@
+---
+import type { ImageMetadata } from 'astro';
+import Icon from '../Icon.astro';
+import Media from '../Media.astro';
+
+export interface Row {
+  label: string;
+  value?: string;
+  datetime?: string;
+  links?: { label: string; url: string }[];
+}
+interface Props {
+  slug: string;
+  title: string;
+  hero?: { src: ImageMetadata; alt: string; caption?: string | undefined } | undefined;
+  rows: Row[];
+}
+const { slug, title, hero, rows } = Astro.props;
+---
+
+<div class="infobox">
+  <p class="infobox-title">{title}</p>
+  <div class="infobox-icon"><Icon slug={slug} size={64} /></div>
+  {hero && <Media {...hero} priority />}
+  <table>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          <th scope="row">{row.label}</th>
+          <td>
+            {row.links ? (
+              <ul>{row.links.map((link) => <li><a href={link.url}>{link.label}</a></li>)}</ul>
+            ) : row.datetime ? (
+              <time datetime={row.datetime}>{row.value}</time>
+            ) : (
+              row.value
+            )}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

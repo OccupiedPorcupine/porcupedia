@@ -1,10 +1,14 @@
 ---
-// A plain version. The articles issue builds the infobox, recipe and contents.
 import { render } from 'astro:content';
+import Article from '../../components/article/Article.astro';
+import { contents, sectionId } from '../../components/article/contents.ts';
+import Footing from '../../components/article/Footing.astro';
+import { capitalise, month, sourceLabels } from '../../components/article/format.ts';
+import Infobox, { type Row } from '../../components/article/Infobox.astro';
+import Recipe from '../../components/article/Recipe.astro';
+import Relations from '../../components/article/Relations.astro';
 import Media from '../../components/Media.astro';
-import PageLink from '../../components/PageLink.astro';
-import Base from '../../layouts/Base.astro';
-import { getWiki, href, categoryTitle, type Project } from '../../lib/wiki.ts';
+import { getWiki, type Project } from '../../lib/wiki.ts';
 
 export async function getStaticPaths() {
   const { projects } = await getWiki();
@@ -13,59 +17,61 @@ export async function getStaticPaths() {
 interface Props {
   project: Project;
 }
-const { project } = Astro.props;
-const { data, slug, entry } = project;
-const { relationsOf } = await getWiki();
-const related = relationsOf(slug);
-const { Content } = await render(entry);
+const { data, slug, entry } = Astro.props.project;
+const related = (await getWiki()).relationsOf(slug);
+const { Content, headings } = await render(entry);
+
+const rows: Row[] = [
+  { label: 'Kind', value: capitalise(data.kind) },
+  { label: 'Status', value: capitalise(data.status) },
+  { label: 'Source', value: sourceLabels[data.visibility] },
+];
+if (data.started) rows.push({ label: 'Started', value: month(data.started), datetime: data.started });
+if (data.updated) rows.push({ label: 'Updated', value: month(data.updated), datetime: data.updated });
+rows.push(...data.stats);
+if (data.links.length > 0) rows.push({ label: 'Links', links: data.links });
+
+const section = (name: string, text: string, shown: boolean) =>
+  shown ? { id: sectionId(name, headings), text } : undefined;
+const recipe = section('recipe', 'Recipe', data.builtWith.length > 0);
+const relations = section('related', 'Related', related.length > 0);
+const gallery = section('gallery', 'Gallery', data.gallery.length > 0);
+const credits = section('credits', 'Credits', data.credits.length > 0);
+const sections = [recipe, relations, gallery, credits].filter((s) => s !== undefined);
 ---
 
-<Base title={data.title} description={data.summary} searchable>
-  <h1>{data.title}</h1>
-  <p>{data.summary}</p>
-  {data.hero && <Media {...data.hero} priority />}
-  <table>
-    <tbody>
-      <tr><th scope="row">Kind</th><td>{data.kind}</td></tr>
-      <tr><th scope="row">Status</th><td>{data.status}</td></tr>
-      <tr><th scope="row">Source</th><td>{data.visibility}</td></tr>
-      {data.started && <tr><th scope="row">Started</th><td>{data.started}</td></tr>}
-      {data.updated && <tr><th scope="row">Updated</th><td>{data.updated}</td></tr>}
-      {data.stats.map((s) => <tr><th scope="row">{s.label}</th><td>{s.value}</td></tr>)}
-      {data.links.length > 0 && (
-        <tr><th scope="row">Links</th><td>{data.links.map((l) => <div><a href={l.url}>{l.label}</a></div>)}</td></tr>
-      )}
-    </tbody>
-  </table>
+<Article title={data.title} summary={data.summary} entries={contents(headings, sections)}>
+  <Infobox slot="infobox" slug={slug} title={data.title} hero={data.hero} rows={rows} />
   <Content />
-  {data.builtWith.length > 0 && (
-    <>
-    <h2>Built with</h2>
-    <ul>{data.builtWith.map((s) => <li><PageLink slug={s} /></li>)}</ul>
-    </>
-  )}
-  {related.length > 0 && (
-    <>
-    <h2>Related</h2>
-    <ul>{related.map((r) => <li>{r.label}: <PageLink slug={r.slug} />{r.note && ` (${r.note})`}</li>)}</ul>
-    </>
-  )}
-  {data.gallery.length > 0 && (
-    <>
-    <h2>Gallery</h2>
-    {data.gallery.map((picture) => <Media {...picture} />)}
-    </>
-  )}
-  {data.credits.length > 0 && (
-    <>
-    <h2>Credits</h2>
-    <ul>
-      {data.credits.map((c) => <li>{c.url ? <a href={c.url}>{c.name}</a> : c.name}{c.role && `, ${c.role}`}</li>)}
-    </ul>
-    </>
-  )}
-  <p>
-    Categories:{' '}
-    {data.categories.map((c) => <a href={href({ collection: 'categories', slug: c })}>{categoryTitle(c)}</a>).flatMap((a, i) => (i ? [', ', a] : [a]))}
-  </p>
-</Base>
+  <Fragment slot="after">
+    {recipe && (
+      <section aria-labelledby={recipe.id}>
+        <h2 id={recipe.id}>{recipe.text}</h2>
+        <Recipe project={slug} />
+      </section>
+    )}
+    {relations && (
+      <section aria-labelledby={relations.id}>
+        <h2 id={relations.id}>{relations.text}</h2>
+        <Relations related={related} />
+      </section>
+    )}
+    {gallery && (
+      <section aria-labelledby={gallery.id}>
+        <h2 id={gallery.id}>{gallery.text}</h2>
+        <div class="gallery">{data.gallery.map((picture) => <Media {...picture} />)}</div>
+      </section>
+    )}
+    {credits && (
+      <section aria-labelledby={credits.id}>
+        <h2 id={credits.id}>{credits.text}</h2>
+        <ul>
+          {data.credits.map((c) => (
+            <li>{c.url ? <a href={c.url}>{c.name}</a> : c.name}{c.role && `, ${c.role}`}</li>
+          ))}
+        </ul>
+      </section>
+    )}
+    <Footing slug={slug} categories={data.categories} />
+  </Fragment>
+</Article>

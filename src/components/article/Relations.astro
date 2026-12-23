@@ -1,0 +1,25 @@
+---
+import type { RelatedPage } from '../../lib/wiki.ts';
+import PageLink from '../PageLink.astro';
+
+interface Props {
+  related: RelatedPage[];
+}
+// relationsOf() sorts by label, so each group is one run.
+const groups = new Map<string, RelatedPage[]>();
+for (const entry of Astro.props.related) groups.set(entry.label, [...(groups.get(entry.label) ?? []), entry]);
+---
+
+<dl class="relations">
+  {[...groups].map(([label, entries]) => (
+    <div>
+      <dt>{label}:</dt>
+      {entries.map((entry) => (
+        <dd>
+          <PageLink slug={entry.slug} />
+          {entry.note && <span class="note">{entry.note}</span>}
+        </dd>
+      ))}
+    </div>
+  ))}
+</dl>

@@ -1,0 +1,17 @@
+---
+import type { Entry } from './contents.ts';
+
+interface Props {
+  entries: Entry[];
+}
+const { entries } = Astro.props;
+---
+
+<ol>
+  {entries.map((entry) => (
+    <li>
+      <a href={`#${entry.id}`}>{entry.text}</a>
+      {entry.children.length > 0 && <Astro.self entries={entry.children} />}
+    </li>
+  ))}
+</ol>

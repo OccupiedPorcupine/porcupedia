@@ -1,0 +1,39 @@
+---
+// The navigation box and the category line at the foot of an article.
+import { categoryTitle, getWiki, href } from '../../lib/wiki.ts';
+import PageLink from '../PageLink.astro';
+
+interface Props {
+  slug: string;
+  categories: string[];
+}
+const { slug, categories } = Astro.props;
+const wiki = await getWiki();
+const unique = [...new Set(categories)];
+const groups = unique
+  .map((category) => ({
+    category,
+    others: (wiki.categories.find((c) => c.slug === category)?.members ?? []).filter(
+      (m) => m.collection === 'projects' && m.slug !== slug,
+    ),
+  }))
+  .filter((group) => group.others.length > 0);
+const categoryHref = (category: string) => href({ collection: 'categories', slug: category });
+---
+
+{groups.length > 0 && (
+  <nav class="navbox" aria-label="Related projects by category" data-pagefind-ignore>
+    {groups.map(({ category, others }) => (
+      <div class="navbox-row">
+        <a class="navbox-name" href={categoryHref(category)}>{categoryTitle(category)}</a>
+        <ul>{others.map((m) => <li><PageLink slug={m.slug} /></li>)}</ul>
+      </div>
+    ))}
+  </nav>
+)}
+{unique.length > 0 && (
+  <div class="categories">
+    <span>Categories:</span>
+    <ul>{unique.map((c) => <li><a href={categoryHref(c)}>{categoryTitle(c)}</a></li>)}</ul>
+  </div>
+)}
