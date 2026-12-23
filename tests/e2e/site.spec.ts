@@ -6,7 +6,7 @@ import { href } from '../../src/lib/graph.ts';
 const themes = ['paper', 'ink', 'broadsheet', 'teletype', 'descent'];
 const widths = [320, 768, 1280, 2560];
 const categories = [...new Set(readContent('sample-content').pages.flatMap((p) => p.data.categories ?? []))];
-export const routes = [
+const routes = [
   '/',
   href('all'),
   href('map'),

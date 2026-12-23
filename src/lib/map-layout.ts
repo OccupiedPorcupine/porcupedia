@@ -8,7 +8,7 @@ export interface MapEdge {
   to: string;
 }
 
-export interface PlacedNode {
+interface PlacedNode {
   id: string;
   x: number;
   y: number;

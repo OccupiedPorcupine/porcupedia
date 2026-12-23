@@ -5,8 +5,8 @@ import { resolveContentDir } from './content-dir.ts';
 import { buildGraph, formatProblem, type Graph } from './graph.ts';
 import type { SiteData } from './schema.ts';
 
-export { categoryTitle, href, relationLabels } from './graph.ts';
-export type { Category, Collection, Edge, PageRef, Ref, RelatedPage } from './graph.ts';
+export { categoryTitle, href } from './graph.ts';
+export type { Category, RelatedPage } from './graph.ts';
 
 interface PageBase {
   slug: string;
