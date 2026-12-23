@@ -1,6 +1,10 @@
+import { createHash } from 'node:crypto';
 import { defineConfig, devices } from '@playwright/test';
 
-const port = 4329;
+// Each checkout gets its own port, so that several can be tested at once on one
+// machine. Set E2E_PORT to choose one.
+const folder = createHash('sha256').update(import.meta.dirname).digest().readUInt16BE();
+const port = Number(process.env['E2E_PORT']) || 20000 + (folder % 10000);
 
 export default defineConfig({
   testDir: 'tests/e2e',
