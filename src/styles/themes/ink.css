@@ -1,0 +1,27 @@
+/* Ink: the same page as a negative. Printing always uses Paper.
+   The second selector is for a browser that blocks storage or runs no script,
+   where nothing sets data-theme. */
+@media screen {
+  :root[data-theme='ink'] {
+    color-scheme: dark;
+    --bg: #000;
+    --panel: #111;
+    --fg: #ddd;
+    --muted: #aaa;
+    --rule: #555;
+    --link: #ddd;
+    accent-color: #ddd;
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #000;
+    --panel: #111;
+    --fg: #ddd;
+    --muted: #aaa;
+    --rule: #555;
+    --link: #ddd;
+    accent-color: #ddd;
+  }
+}

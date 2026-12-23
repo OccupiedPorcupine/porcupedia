@@ -1,0 +1,160 @@
+/* Descent: the page is a mine shaft. The article sits on a solid panel, so
+   reading contrast never changes; only the margins go down into the dark.
+   Generated strata: sky, surface, then seven bands, each creeping into the next. */
+@property --depth { syntax: "<integer>"; inherits: false; initial-value: 0; }
+
+@media screen {
+  :root[data-theme='descent'] {
+    --bg: #fff;
+    --panel: #f2f2f2;
+    --fg: #111;
+    --muted: #333;
+    --rule: #777;
+    --link: #111;
+    --margin: 18px;
+    accent-color: #111;
+    /* With this on the root, the clip below is the body's own, and the lantern
+       light stops at the screen edge without widening the page. */
+    overflow-x: clip;
+  }
+  :root[data-theme='descent'] body {
+    --sheet-ready: descent;
+    visibility: visible;
+    animation: none;
+    overflow-x: clip;
+    padding: 0 var(--margin);
+  }
+  :root[data-theme='descent'] :is(.site-header, .layout, .site-footer) {
+    max-width: 82rem;
+    margin-inline: auto;
+    border: 2px solid #000;
+    background: var(--bg);
+  }
+  :root[data-theme='descent'] .site-header { margin-top: 3rem; border-bottom-width: 1px; }
+  :root[data-theme='descent'] .layout { position: relative; border-block: 0; padding-bottom: 2rem; }
+  :root[data-theme='descent'] .site-footer { margin-bottom: 40vh; margin-top: 0; }
+  :root[data-theme='descent'] :is(h1, h2) { border-bottom: 3px solid var(--fg); }
+  :root[data-theme='descent'] :is(.infobox, .slot, .navbox) { border: 2px solid var(--fg); }
+  :root[data-theme='descent'] .toc-title { border-top: 3px solid var(--fg); }
+}
+@media screen and (min-width: 48rem) {
+  :root[data-theme='descent'] { --margin: clamp(40px, 7vw, 120px); }
+}
+
+@media screen and (forced-colors: none) {
+  /* Still version: the whole shaft as one cross-section, the height of the screen. */
+  :root[data-theme='descent'] body::before {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100lvh;
+    pointer-events: none;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M28 4h8v4h-8zM24 8h16v4H24zM28 12h8v4h-8zM24 12h4v16h-4zM36 12h4v16h-4zM20 28h4v18h-4zM40 28h4v18h-4zM16 46h4v18h-4zM44 46h4v18h-4zM24 28h16v4H24zM20 46h24v4H20zM30 16h4v30h-4zM26 50h12v12H26z'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='8' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M0 6h48v2H0zM4 2h2v4H4zM8 4h2v2H8zM22 0h2v6h-2zM26 3h2v3h-2zM38 4h2v2h-2z'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='40' shape-rendering='crispEdges'%3E%3Cpath fill='%23ddd' d='M24 8h24v8H24zM16 16h48v8H16zM8 24h72v8H8z'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='40' shape-rendering='crispEdges'%3E%3Cpath fill='%23ddd' d='M24 8h24v8H24zM16 16h48v8H16zM8 24h72v8H8z'/%3E%3C/svg%3E"),
+      linear-gradient(#fff 0 13%, transparent 13%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%23b0b0b0' d='M12 0h4v4h-4zM4 4h4v4h-4zM20 4h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4zM16 8h4v4h-4zM24 8h4v4h-4z'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%238a8a8a' d='M12 0h4v4h-4zM4 4h4v4h-4zM20 4h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4zM16 8h4v4h-4zM24 8h4v4h-4z'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%23646464' d='M12 0h4v4h-4zM4 4h4v4h-4zM20 4h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4zM16 8h4v4h-4zM24 8h4v4h-4z'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%23424242' d='M12 0h4v4h-4zM4 4h4v4h-4zM20 4h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4zM16 8h4v4h-4zM24 8h4v4h-4z'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%23222' d='M12 0h4v4h-4zM4 4h4v4h-4zM20 4h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4zM16 8h4v4h-4zM24 8h4v4h-4z'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M12 0h4v4h-4zM4 4h4v4h-4zM20 4h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4zM16 8h4v4h-4zM24 8h4v4h-4z'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='104' shape-rendering='crispEdges'%3E%3Cpath fill='%23777' d='M10 12h4v4h-4zM14 12h4v4h-4zM74 40h4v4h-4zM38 78h4v4h-4zM42 78h4v4h-4zM42 74h4v4h-4zM100 92h4v4h-4z'/%3E%3Cpath fill='%23999' d='M92 16h4v4h-4zM20 56h4v4h-4zM62 96h4v4h-4zM108 60h4v4h-4z'/%3E%3C/svg%3E"),
+      linear-gradient(#fff 0% 13%, #d6d6d6 13% 27%, #b0b0b0 27% 40%, #8a8a8a 40% 53%, #646464 53% 66%, #424242 66% 76%, #222 76% 84%, #000 84% 100%);
+    background-position: 12px calc(13% - 55.68px), 0 calc(13% - 6.96px), 6px 2%, calc(100% - 4px) 6%, 0 0, 0 calc(27% - 8.76px), 0 calc(40% - 7.20px), 0 calc(53% - 5.64px), 0 calc(66% - 4.08px), 0 calc(76% - 2.88px), 0 calc(84% - 1.92px), 0 0, 0 0;
+    background-repeat: no-repeat, repeat-x, no-repeat, no-repeat, no-repeat, repeat-x, repeat-x, repeat-x, repeat-x, repeat-x, repeat-x, repeat, no-repeat;
+  }
+}
+
+/* Moving version: five screens of rock behind the page, dug through as it
+   scrolls. Only a transform moves, so scrolling stays off the main thread. */
+@media screen and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    :root[data-theme='descent'] body::before {
+      height: 500lvh;
+      will-change: transform;
+      animation-name: descent-dig;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+    }
+
+    /* The depth gauge, down the left margin. */
+    :root[data-theme='descent'] body::after {
+      position: fixed;
+      z-index: 1;
+      left: 2px;
+      bottom: 12px;
+      padding: 6px 1px;
+      border: 1px solid #fff;
+      background: #000;
+      color: #fff;
+      font: 11px/1.1 var(--font-mono);
+      writing-mode: vertical-rl;
+      white-space: nowrap;
+      counter-reset: depth var(--depth);
+      content: "▼ " counter(depth) " m";
+      content: "▼ " counter(depth) " m" / "";
+      animation-name: descent-depth;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+    }
+
+    /* Lantern light in the margins, level with the heading being read. The panel
+       is positioned and the heading is not, so the light hangs at the panel's
+       edges and the panel covers the half that would fall on the text. */
+    :root[data-theme='descent'] h2 { view-timeline: --lantern block; }
+    :root[data-theme='descent'] .layout h2::before,
+    :root[data-theme='descent'] .layout h2::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 240px;
+      height: 240px;
+      margin-top: -100px;
+      opacity: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle closest-side, rgb(255 255 255 / 0.45) 0 34%, rgb(255 255 255 / 0.3) 34% 56%, rgb(255 255 255 / 0.18) 56% 78%, rgb(255 255 255 / 0.08) 78% 100%, transparent 100%);
+      animation-name: descent-light;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --lantern;
+    }
+    :root[data-theme='descent'] .layout h2::before { left: -120px; }
+    :root[data-theme='descent'] .layout h2::after { right: -120px; }
+  }
+}
+@media screen and (forced-colors: none) and (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+  @supports (animation-timeline: scroll()) {
+    :root[data-theme='descent'] body::after {
+      left: 8px;
+      padding: 4px 6px;
+      writing-mode: horizontal-tb;
+      font-size: 12px;
+    }
+    /* A wider margin takes a brighter pool, and has room for the lamp itself. */
+    :root[data-theme='descent'] .layout h2::after {
+      background: radial-gradient(circle closest-side, rgb(255 255 255 / 0.95) 0 34%, rgb(255 255 255 / 0.55) 34% 56%, rgb(255 255 255 / 0.28) 56% 78%, rgb(255 255 255 / 0.12) 78% 100%, transparent 100%);
+    }
+    :root[data-theme='descent'] .layout h2::before {
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='32' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M7 0h6v2H7zM5 2h2v4H5zM13 2h2v4h-2zM3 6h14v4H3zM3 10h2v14H3zM15 10h2v14h-2zM3 24h14v4H3zM6 28h8v4H6z'/%3E%3Cpath fill='%23fff' d='M5 10h10v14H5z'/%3E%3Cpath fill='%23000' d='M9 14h2v3h2v5H7v-5h2z'/%3E%3C/svg%3E") 92px 50% / 20px 32px no-repeat,
+        radial-gradient(circle closest-side, rgb(255 255 255 / 0.95) 0 34%, rgb(255 255 255 / 0.55) 34% 56%, rgb(255 255 255 / 0.28) 56% 78%, rgb(255 255 255 / 0.12) 78% 100%, transparent 100%);
+    }
+  }
+}
+
+@keyframes descent-dig { to { transform: translateY(-80%); } }
+@keyframes descent-depth { to { --depth: 640; } }
+@keyframes descent-light {
+  0%, 42% { opacity: 0; }
+  49%, 56% { opacity: 1; }
+  63%, 100% { opacity: 0; }
+}

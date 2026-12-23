@@ -1,0 +1,42 @@
+# `docker compose up -d` publishes dist/ and serves it. See docs/HOSTING.md.
+name: porcupedia
+
+services:
+  # Runs once on every `up`. Copies dist/ into a new folder, then points
+  # "current" at it in one step, so a half-written site is never served.
+  publish:
+    image: caddy:2.11.9-alpine
+    network_mode: none
+    volumes:
+      - ./dist:/dist:ro
+      - site:/srv
+    entrypoint: ["/bin/sh", "-euc"]
+    command:
+      - |
+        if [ ! -f /dist/index.html ]; then
+          echo "dist/ has no site. Run 'pnpm build' first." >&2
+          exit 1
+        fi
+        mkdir -p /srv/releases
+        new=$$(mktemp -d /srv/releases/XXXXXX)
+        cp -R /dist/. "$$new"/
+        chmod 755 "$$new"
+        name=$${new##*/}
+        ln -s "releases/$$name" "/srv/next-$$name"
+        mv -Tf "/srv/next-$$name" /srv/current
+        echo "published"
+    restart: "no"
+
+  web:
+    build: .
+    depends_on:
+      publish:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${WIKI_PORT:-8080}:8080"
+    volumes:
+      - site:/srv:ro
+    restart: unless-stopped
+
+volumes:
+  site:
