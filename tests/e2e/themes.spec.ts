@@ -1,6 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import sharp from 'sharp';
 
 const themes = ['paper', 'ink', 'broadsheet', 'teletype', 'descent'] as const;
 const names = { paper: 'Paper', ink: 'Ink', broadsheet: 'Broadsheet', teletype: 'Teletype', descent: 'Descent' };
@@ -274,4 +275,99 @@ test('Broadsheet prints pictures as halftone until they are pointed at or focuse
   expect((await look()).picture).toContain('grayscale(1)');
   await link.focus();
   await expect.poll(look).toEqual({ screen: 'none', picture: 'none' });
+});
+
+test('the header does not move when the page is drawn before the picker script runs', async ({ page }) => {
+  // Holds the parser between the picker's markup and the script that shows it.
+  await page.route(`**${article}`, async (route) => {
+    const response = await route.fetch();
+    const html = await response.text();
+    const held = html.replace(/<script>(?=\(function\(\)\{const sheets)/, '<script src="/hold.js"></script><script>');
+    expect(held).not.toBe(html);
+    await route.fulfill({ response, body: held });
+  });
+  let release = () => {};
+  const released = new Promise<void>((done) => (release = done));
+  await page.route('**/hold.js', async (route) => {
+    await released;
+    await route.fulfill({ contentType: 'text/javascript', body: '' });
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(article, { waitUntil: 'commit' });
+
+  const field = page.locator('.search-box input');
+  const where = () => field.evaluate((input) => input.getBoundingClientRect().x);
+  await expect(page.locator('[data-theme-picker]')).toBeAttached();
+  await expect(themeButton(page)).toBeHidden();
+  const before = await where();
+  release();
+  await expect(themeButton(page)).toBeVisible();
+  expect(await where()).toBe(before);
+});
+
+for (const theme of themes) {
+  test(`${theme}: the search field's clear button is grey`, async ({ page }) => {
+    await open(page, theme);
+    const field = page.locator('.search-box input');
+    // Without focus the button is not drawn, and focus alone opens nothing.
+    await field.evaluate((input: HTMLInputElement) => {
+      input.value = 'lantern';
+      input.focus();
+    });
+    await field.hover();
+    const { data, info } = await sharp(await field.screenshot()).raw().toBuffer({ resolveWithObject: true });
+    let tinted = 0;
+    for (let i = 0; i < data.length; i += info.channels) {
+      if (Math.max(data[i]!, data[i + 1]!, data[i + 2]!) - Math.min(data[i]!, data[i + 1]!, data[i + 2]!) > 24) tinted++;
+    }
+    expect(tinted).toBe(0);
+  });
+
+  test(`${theme}: the map, search dialog and preview card are grey and fit`, async ({ page }) => {
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page, theme, '/map/');
+      expect(await colouredValues(page), `map at ${width}`).toEqual([]);
+
+      await page.goto(article);
+      await page.locator('.article-body a.wikilink').first().focus();
+      await expect(page.locator('.preview')).toBeVisible();
+      expect(await colouredValues(page), `preview at ${width}`).toEqual([]);
+
+      await page.locator('.search-box input').click();
+      await page.locator('.search-dialog input[type="search"]').fill('lantern');
+      await expect(page.locator('.search-results a').first()).toBeVisible();
+      expect(await colouredValues(page), `search at ${width}`).toEqual([]);
+      const results = await new AxeBuilder({ page }).include('.search-dialog').withRules(['color-contrast']).analyze();
+      expect(results.violations, `search at ${width}`).toEqual([]);
+    }
+  });
+}
+
+test('Teletype keeps each sprite in its own space', async ({ page }) => {
+  await open(page, 'teletype', '/');
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    const spilled = await page.evaluate(() =>
+      [...document.querySelectorAll('.wikilink > .icon, .page-link > .icon, .slot-box > .icon')]
+        .map((icon) => {
+          const link = icon.parentElement!;
+          const box = icon.getBoundingClientRect();
+          const room = link.matches('.slot-box')
+            ? link.getBoundingClientRect().width
+            : parseFloat(getComputedStyle(link).paddingLeft);
+          return box.width - room;
+        })
+        .filter((over) => over > 0.5),
+    );
+    expect(spilled, `at ${width}`).toEqual([]);
+    const rows = await page.evaluate(() =>
+      ['.site-name', '.search-box', '.theme-button'].map((selector) => {
+        const box = document.querySelector(selector)!.getBoundingClientRect();
+        return box.top + box.height / 2;
+      }),
+    );
+    expect(Math.max(...rows) - Math.min(...rows), `header at ${width}`).toBeLessThan(12);
+  }
+  await expect(page.locator('.slot-link').first()).toHaveCSS('text-decoration-line', 'none');
 });
