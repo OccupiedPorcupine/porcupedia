@@ -60,7 +60,6 @@
   }
   :root[data-theme='teletype'] .lede { font-style: normal; }
   :root[data-theme='teletype'] .lede::before { content: ">> "; content: ">> " / ""; }
-  :root[data-theme='teletype'] a { text-decoration: underline; }
   :root[data-theme='teletype'] .site-name { font-size: 1.3em; font-weight: 700; text-transform: uppercase; text-decoration: none; }
   :root[data-theme='teletype'] .site-name::after { content: "_"; content: "_" / ""; }
   :root[data-theme='teletype'] .sidebar nav > ul { column-gap: 3ch; row-gap: 0; }
@@ -89,11 +88,18 @@
   :root[data-theme='teletype'] .relations dd::before { content: "* "; content: "* " / ""; }
   :root[data-theme='teletype'] .navbox-name { background: var(--panel); }
 
-  /* Sprites, large and blocky. */
-  :root[data-theme='teletype'] .icon { zoom: 1.5; image-rendering: pixelated; shape-rendering: crispEdges; }
-  :root[data-theme='teletype'] :is(.slot, .infobox-icon) .icon { zoom: 1.75; }
+  /* Sprites are blocky everywhere, and large where there is room for them: in
+     links, boxes and cards they keep the space that was made for them. */
+  :root[data-theme='teletype'] .icon { image-rendering: pixelated; shape-rendering: crispEdges; }
+  :root[data-theme='teletype'] :is(.slot, .infobox-icon) .icon { zoom: 1.5; }
 }
 
+/* A phone has one row for the name, the search field and the theme button. */
+@media screen and (max-width: 39.99rem) {
+  :root[data-theme='teletype'] .site-header { column-gap: 1ch; padding-inline: 1ch; }
+  :root[data-theme='teletype'] .site-name { font-size: 1.1em; }
+  :root[data-theme='teletype'] .site-header .search-box { flex-basis: 5rem; }
+}
 @media screen and (min-width: 40rem) {
   :root[data-theme='teletype'] { --margin: 36px; }
 }
