@@ -51,6 +51,8 @@ A list of entries. This example is fictional.
 
 Steps are `{ "click": selector }`, `{ "type": { "selector": …, "text": … } }`, `{ "press": "Enter" }`, `{ "wait": milliseconds or selector }` and `{ "scroll": pixels or selector }`.
 
+A still is taken once the page has loaded and stopped changing, so a chart drawn by a script or filled from live data is there. A page that keeps moving is taken after about three seconds. An image that is one single colour is reported as failed and not saved.
+
 Stills are saved at most 1600 pixels wide, and GIFs at most 960 pixels wide and 8 MB.
 
 ## Before you keep an image

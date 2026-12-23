@@ -120,3 +120,33 @@ test('a bad list is refused before anything is taken', () => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /capture\.json/);
 });
+
+/** A made-up dashboard: nothing is on it until well after it has loaded. */
+function dashboard(dir: string, script: string) {
+  writeFileSync(
+    path.join(dir, 'late.html'),
+    `<!doctype html><body style="margin:0;background:#fff"><canvas width="800" height="400"></canvas><script>
+      const draw = () => { const c = document.querySelector('canvas').getContext('2d'); c.fillStyle = '#000'; c.fillRect(100, 100, 200, 100); };
+      ${script}
+    </script>`,
+  );
+}
+
+const darkest = async (file: string) => (await sharp(file).stats()).channels[0]!.min;
+
+test('a page that draws itself after loading is waited for', async () => {
+  const { dir, out } = content([{ ...entry, file: 'late.html', name: 'late.png' }]);
+  dashboard(dir, 'setTimeout(draw, 1500);');
+  const result = capture(dir);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(await darkest(out('late.png')), 0);
+});
+
+test('an image of one colour is reported as failed and not saved', () => {
+  const { dir, out } = content([{ ...entry, file: 'late.html', name: 'empty.png' }]);
+  dashboard(dir, '');
+  const result = capture(dir);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /empty\.png: .*single colour/);
+  assert.equal(existsSync(out('empty.png')), false);
+});

@@ -93,6 +93,37 @@ async function checkCovered(page, e) {
   }
 }
 
+/** Nothing but one colour: a page that had not drawn yet, or never does. */
+async function isBlank(image) {
+  const { default: sharp } = await import('sharp');
+  const { channels } = await sharp(image).stats();
+  return channels.every((channel) => channel.min === channel.max);
+}
+
+const BLANK = 'the image is a single colour, so nothing was saved. If the page draws itself late, add a wait step';
+
+/**
+ * The page once it has stopped changing. Many pages draw after they have loaded,
+ * from a script or from data they fetch. One that never stops moving is taken
+ * after a few seconds.
+ */
+async function settled(page) {
+  // A page with a live connection is never idle, so this is not waited for long.
+  await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
+  await page.evaluate(() => document.fonts.ready.then(() => {}));
+  const start = Date.now();
+  let before;
+  for (;;) {
+    const image = await page.screenshot({ animations: 'disabled' });
+    const waited = Date.now() - start;
+    const blank = await isBlank(image);
+    if (!blank && (before?.equals(image) || waited > 3000)) return image;
+    if (blank && waited > 10_000) throw new Error(BLANK);
+    before = image;
+    await page.waitForTimeout(500);
+  }
+}
+
 async function run(page, steps) {
   for (const s of steps) {
     if ('click' in s) await page.click(s.click);
@@ -127,6 +158,9 @@ async function record(page, e, out) {
     if (failure) throw failure;
     await checkCovered(page, e);
     void steps;
+
+    const drawn = await Promise.all(shots.map((shot) => isBlank(path.join(frames, shot.name))));
+    if (drawn.every(Boolean)) throw new Error(BLANK);
 
     const lines = shots.flatMap((shot, i) => [
       `file '${shot.name}'`,
@@ -164,7 +198,7 @@ async function record(page, e, out) {
 async function still(page, e, out) {
   await run(page, e.steps);
   await checkCovered(page, e);
-  let image = await page.screenshot({ animations: 'disabled' });
+  let image = await settled(page);
   const { default: sharp } = await import('sharp');
   if (e.viewport.width > STILL_WIDTH || !out.endsWith('.png')) {
     const resized = sharp(image).resize({ width: STILL_WIDTH, withoutEnlargement: true });
