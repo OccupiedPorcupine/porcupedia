@@ -50,7 +50,6 @@ With Astro 7.5.3 in a folder with spaces and brackets in its path: the `glob()` 
 
 ## Shared modules
 
-
 - `src/lib/wiki.ts`: `getWiki()` loads everything once and returns projects, items, categories, and the derived graph: `linksFrom(slug)`, `linksTo(slug)`, `usedIn(itemSlug)`. An unknown reference is an error naming the file and field. `href(ref)` is the only way to build an internal URL.
 - `src/components/Icon.astro`: `slug`, `size` (16, 24, 32, 64, 128), optional `label`.
 - `src/components/PageLink.astro`: `slug`, optional `label`: icon plus link.

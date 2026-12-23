@@ -58,7 +58,11 @@ export async function finishAnimations(html: string): Promise<string> {
       const [whole] = match;
       const linked = whole.startsWith('<a');
       let done = whole;
-      for (const [tag, source] of whole.matchAll(marked)) done = done.replace(tag, await finish(tag, source!, linked));
+      for (const [tag, source] of whole.matchAll(marked)) {
+        const finished = await finish(tag, source!, linked);
+        // A function, because `$` in a replacement string has a meaning of its own.
+        done = done.replace(tag, () => finished);
+      }
       return { from: match.index, to: match.index + whole.length, done };
     }),
   );
