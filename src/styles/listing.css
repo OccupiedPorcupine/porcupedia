@@ -14,7 +14,6 @@ main:has(.listing) { max-width: none; }
 .recent time { display: block; color: var(--muted); font-size: 0.9em; }
 
 .inventory {
-  position: relative; /* the summaries span the whole grid, so they never leave the screen */
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
   gap: var(--gap) 0.5rem;
@@ -34,16 +33,6 @@ main:has(.listing) { max-width: none; }
 .slot-name { font-size: 0.9em; line-height: 1.3; max-width: 100%; overflow-wrap: anywhere; }
 .slot-link:hover .slot-box, .slot-link:focus-visible .slot-box { outline: 2px solid var(--fg); outline-offset: -2px; }
 .slot-link:hover .slot-name, .slot-link:focus-visible .slot-name { text-decoration: underline; }
-.tip {
-  display: none;
-  position: absolute; left: 0; right: 0; z-index: 1;
-  width: fit-content; max-width: min(100%, 30rem); margin: 0 auto;
-  padding: 0.5em 0.75em;
-  background: var(--bg); color: var(--fg);
-  border: var(--rule-width) solid var(--fg);
-  text-align: center; font-size: 0.9em;
-}
-.slot-link:hover + .tip, .slot-link:focus-visible + .tip, .tip:hover { display: block; }
 
 .facets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--gap); align-items: start; }
 .facets summary { cursor: pointer; padding: 0.2em 0; }
@@ -57,5 +46,5 @@ main:has(.listing) { max-width: none; }
 .facts { padding-left: 1.2em; max-width: var(--measure); }
 
 @media print {
-  .letters, .tip { display: none !important; }
+  .letters { display: none; }
 }
