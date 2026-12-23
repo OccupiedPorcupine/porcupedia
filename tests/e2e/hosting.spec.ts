@@ -57,6 +57,13 @@ test('status codes, caching and compression', async ({ request }) => {
   expect(hashed.status()).toBe(200);
   expect(hashed.headers()['cache-control']).toBe('public, max-age=31536000, immutable');
 
+  // These keep their names between builds, so they must not be held for a year.
+  for (const path of ['/search-ui.js', '/pagefind/pagefind.js', '/pagefind/pagefind-entry.json']) {
+    const named = await request.get(base + path);
+    expect(named.status(), path).toBe(200);
+    expect(named.headers()['cache-control'], path).toBe('no-cache');
+  }
+
   const redirect = await request.get(`${base}/wiki/tide-clock`, { maxRedirects: 0 });
   expect(redirect.status()).toBe(308);
 });
@@ -104,9 +111,9 @@ test('no console errors on any route, or after a search', async ({ page }) => {
   for (const path of paths) await page.goto(base + path, { waitUntil: 'networkidle' });
 
   await page.goto(base);
-  const box = page.locator('input[type="search"]').first();
-  await box.fill('paper');
-  await box.press('Enter');
-  await page.waitForLoadState('networkidle');
+  await page.getByRole('searchbox', { name: 'Search the wiki' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Search' });
+  await dialog.getByRole('searchbox').fill('paper');
+  await expect(dialog.locator('.search-results a').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
