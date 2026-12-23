@@ -1,10 +1,32 @@
 ---
-// A stub. The search issue adds the Pagefind results.
 import Base from '../layouts/Base.astro';
 import { href } from '../lib/graph.ts';
 ---
 
 <Base title="Search">
-  <h1>Search</h1>
-  <p>Search is not built yet. <a href={href('all')}>Browse all pages</a>.</p>
+  <div class="search-page">
+    <h1>Search</h1>
+    <p>You can also <a href={href('all')}>browse all pages from A to Z</a>.</p>
+    <noscript><p>Search needs JavaScript.</p></noscript>
+    <form class="search-form" action={href('search')} method="get" hidden>
+      <input type="search" name="q" aria-label="Search terms" placeholder="Search" autocomplete="off" />
+      {['kind', 'status', 'category'].map((name) => (
+        <label>
+          {name.charAt(0).toUpperCase() + name.slice(1)}
+          <select name={name}><option value="">Any</option></select>
+        </label>
+      ))}
+    </form>
+    <p class="search-status" role="status"></p>
+    <ol class="search-results" aria-label="Search results"></ol>
+    <button type="button" class="search-more" hidden>Show more results</button>
+  </div>
 </Base>
+
+<script>
+  import { mountPage } from '../scripts/search.ts';
+
+  const form = document.querySelector<HTMLFormElement>('.search-form')!;
+  form.hidden = false;
+  mountPage(form);
+</script>

@@ -58,24 +58,26 @@ test('the main page has its parts, without JavaScript', async ({ browser }) => {
   await context.close();
 });
 
-test('a slot shows its summary on focus and on hover, inside a narrow screen', async ({ page }) => {
+test('a slot shows one preview on focus and on hover, inside a narrow screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto('/');
-  const slots = page.locator('.inventory li');
+  const slots = page.locator('.inventory a');
+  const card = page.getByRole('tooltip');
   for (let i = 0; i < projects.length; i++) {
     const slot = slots.nth(i);
-    await expect(slot.locator('.tip')).toBeHidden();
-    await slot.locator('a').focus();
+    await slot.focus();
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Tab');
-    await expect(slot.locator('.tip')).toBeVisible();
-    const box = (await slot.locator('.tip').boundingBox())!;
+    await expect(card).toHaveCount(1);
+    await expect(card).toContainText((await slot.innerText()).trim());
+    const box = (await card.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(320);
   }
-  await page.locator('h1').click();
-  await slots.first().locator('a').hover();
-  await expect(slots.first().locator('.tip')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(card).toHaveCount(0);
+  await slots.first().hover();
+  await expect(card).toHaveCount(1);
 });
 
 test('the A to Z page jumps to a letter', async ({ page }) => {

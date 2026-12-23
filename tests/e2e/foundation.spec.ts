@@ -39,7 +39,8 @@ test('an article renders wiki links, images and reverse relations, with no other
   await expect(page.locator('a.wikilink', { hasText: 'phase of the moon' })).toHaveAttribute('href', '/item/moon-phase/');
   await expect(page.locator('pre')).toContainText('[[inside-code]]');
   await expect(page.locator('main')).toContainText('Basis for:');
-  for (const image of await page.locator('main img').all()) {
+  // Icons beside links are decoration, with empty alt text on purpose.
+  for (const image of await page.locator('main img:not(.icon)').all()) {
     await expect(image).toHaveAttribute('width');
     await expect(image).toHaveAttribute('height');
     await expect(image).not.toHaveAttribute('alt', '');
