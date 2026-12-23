@@ -10,31 +10,35 @@ import '../styles/search.css';
 const code = import.meta.env.DEV ? '/src/scripts/search.ts' : '/search-ui.js';
 ---
 
-<form class="search-box" role="search" action={href('search')} method="get">
-  <input type="search" name="q" aria-label="Search the wiki" placeholder="Search" autocomplete="off" />
-</form>
-
+{/* Before the form, and listening on the document: a script between two parts of
+     the header lets the browser paint half of it, and the field then jumps.
+     If the code cannot load, the form still leads to the search page. */}
 <script is:inline define:vars={{ code }}>
-  const form = document.querySelector('.search-box');
-  const input = form.querySelector('input');
   const load = () => import(code);
-  // If the code cannot load, the form still leads to the search page.
-  const open = () => load().then((search) => search.openDialog(input), () => form.submit());
+  const field = (event) => event.target.closest?.('.search-box input');
+  const open = () => {
+    const input = document.querySelector('.search-box input');
+    load().then((search) => search.openDialog(input), () => input.form.submit());
+  };
+  const onField = (event) => field(event) && open();
 
-  input.addEventListener('focus', () => load().then((search) => search.warm(), () => {}));
-  input.addEventListener('click', open);
-  input.addEventListener('input', open);
-  form.addEventListener('submit', (event) => {
+  addEventListener('focusin', (event) => field(event) && load().then((search) => search.warm(), () => {}));
+  addEventListener('click', onField);
+  addEventListener('input', onField);
+  addEventListener('submit', (event) => {
+    if (!event.target.matches('.search-box')) return;
     event.preventDefault();
     open();
   });
   addEventListener('keydown', (event) => {
-    const command = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
-    const slash =
-      event.key === '/' && !event.ctrlKey && !event.metaKey &&
-      !event.target.closest('input, textarea, select, [contenteditable]');
-    if (!command && !slash) return;
+    const { key, ctrlKey, metaKey, target } = event;
+    const command = ctrlKey || metaKey;
+    if (command ? key.toLowerCase() !== 'k' : key !== '/' || target.closest('input, textarea, select, [contenteditable]')) return;
     event.preventDefault();
     open();
   });
 </script>
+
+<form class="search-box" role="search" action={href('search')} method="get">
+  <input type="search" name="q" aria-label="Search the wiki" placeholder="Search" autocomplete="off" />
+</form>
