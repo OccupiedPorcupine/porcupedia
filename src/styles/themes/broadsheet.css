@@ -121,38 +121,39 @@
    Pointing at, focusing or tapping a picture shows the original. */
 @media screen and (forced-colors: none) {
   @supports (backdrop-filter: contrast(2)) {
-    :root[data-theme='broadsheet'] :is(.media, .article-body p:has(> img:only-child)) {
+    :root[data-theme='broadsheet'] :is(.media-link, .article-body p:has(> img:only-child)) {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       justify-items: center;
       isolation: isolate;
     }
-    :root[data-theme='broadsheet'] :is(.media, .article-body p:has(> img:only-child)) > img {
+    :root[data-theme='broadsheet'] :is(.media-link, .article-body p:has(> img:only-child)) > :is(img, picture) {
       grid-area: 1 / 1;
       background: #fff;
-      filter: grayscale(1) brightness(1.05);
     }
-    :root[data-theme='broadsheet'] :is(.media, .article-body p:has(> img:only-child))::before,
-    :root[data-theme='broadsheet'] :is(.media, .article-body p:has(> img:only-child))::after {
+    :root[data-theme='broadsheet'] :is(.media-link, .article-body p:has(> img:only-child)) img { filter: grayscale(1) brightness(1.05); }
+    :root[data-theme='broadsheet'] :is(.media-link, .article-body p:has(> img:only-child))::before,
+    :root[data-theme='broadsheet'] :is(.media-link, .article-body p:has(> img:only-child))::after {
       content: "";
       grid-area: 1 / 1;
       place-self: stretch;
       pointer-events: none;
     }
-    :root[data-theme='broadsheet'] :is(.media, .article-body p:has(> img:only-child))::before {
+    :root[data-theme='broadsheet'] :is(.media-link, .article-body p:has(> img:only-child))::before {
       z-index: 1;
       background: radial-gradient(circle, #000, #fff) 0 0 / 5px 5px;
       opacity: 0.47;
     }
-    :root[data-theme='broadsheet'] :is(.media, .article-body p:has(> img:only-child))::after {
+    :root[data-theme='broadsheet'] :is(.media-link, .article-body p:has(> img:only-child))::after {
       z-index: 2;
       backdrop-filter: brightness(1.08) contrast(14);
     }
-    :root[data-theme='broadsheet'] :is(.media, .article-body p:has(> img:only-child)):is(:hover, :focus, :focus-within) > img {
+    :root[data-theme='broadsheet'] :is(.media-link, .article-body p:has(> img:only-child)):is(:hover, :focus, :focus-within) img {
       filter: none;
     }
-    :root[data-theme='broadsheet'] :is(.media, .article-body p:has(> img:only-child)):is(:hover, :focus, :focus-within)::before,
-    :root[data-theme='broadsheet'] :is(.media, .article-body p:has(> img:only-child)):is(:hover, :focus, :focus-within)::after {
+    :root[data-theme='broadsheet'] .media-mark { z-index: 3; }
+    :root[data-theme='broadsheet'] :is(.media-link, .article-body p:has(> img:only-child)):is(:hover, :focus, :focus-within)::before,
+    :root[data-theme='broadsheet'] :is(.media-link, .article-body p:has(> img:only-child)):is(:hover, :focus, :focus-within)::after {
       display: none;
     }
   }
