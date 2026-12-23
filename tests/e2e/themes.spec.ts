@@ -262,3 +262,16 @@ test('the theme scripts are 1.5 KB or less, compressed', async ({ page, request 
   expect(gzipSync(ours.join('\n')).length).toBeLessThanOrEqual(1536);
   await page.goto(article);
 });
+
+test('Broadsheet prints pictures as halftone until they are pointed at or focused', async ({ page }) => {
+  await open(page, 'broadsheet');
+  const link = page.locator('.infobox .media-link');
+  const look = () =>
+    link.evaluate((el) => ({
+      screen: getComputedStyle(el, '::before').display,
+      picture: getComputedStyle(el.querySelector('img')!).filter,
+    }));
+  expect((await look()).picture).toContain('grayscale(1)');
+  await link.focus();
+  await expect.poll(look).toEqual({ screen: 'none', picture: 'none' });
+});
