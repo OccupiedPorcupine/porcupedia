@@ -57,7 +57,7 @@
 .recipe .arrow { font-size: 1.8em; line-height: 1; }
 .slot {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem;
-  width: 6.5rem; min-height: 6rem; padding: 0.4rem;
+  width: 6.5rem; min-height: 6rem; padding: 0.4rem 0.2rem;
   border: var(--rule-width) solid var(--rule); background: var(--panel);
   text-align: center; font-size: 0.85em; line-height: 1.25; text-decoration: none; overflow-wrap: anywhere;
 }

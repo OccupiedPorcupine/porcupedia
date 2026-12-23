@@ -379,3 +379,20 @@ test('Teletype keeps each sprite in its own space', async ({ page }) => {
   }
   await expect(page.locator('.slot-link').first()).toHaveCSS('text-decoration-line', 'none');
 });
+
+for (const theme of themes) {
+  test(`${theme}: a one-word name stays on one line in a recipe`, async ({ page }) => {
+    await open(page, theme);
+    const lines = (word: string) =>
+      page.locator('.recipe .slot').first().evaluate((slot, text) => {
+        const label = [...slot.childNodes].findLast((node) => node.textContent?.trim())!;
+        label.textContent = text;
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        return new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size;
+      }, word);
+    expect(await lines('WebAssembly')).toBe(1);
+    await page.setViewportSize({ width: 320, height: 800 });
+    expect(await lines('TypeScript'), 'at 320').toBe(1);
+  });
+}
