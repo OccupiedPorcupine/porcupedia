@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/graph.ts';
+---
+
+<Base title="Not found">
+  <h1>Not found</h1>
+  <p>No page has this address. Go to the <a href={href('home')}>main page</a> or <a href={href('all')}>all pages</a>.</p>
+</Base>

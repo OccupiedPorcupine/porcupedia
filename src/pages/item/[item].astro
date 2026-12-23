@@ -1,0 +1,40 @@
+---
+// A plain version. The articles issue builds the full item page.
+import { render } from 'astro:content';
+import PageLink from '../../components/PageLink.astro';
+import Base from '../../layouts/Base.astro';
+import { getWiki, href, categoryTitle, type Item } from '../../lib/wiki.ts';
+
+export async function getStaticPaths() {
+  const { items } = await getWiki();
+  return items.map((item) => ({ params: { item: item.slug }, props: { item } }));
+}
+interface Props {
+  item: Item;
+}
+const { item } = Astro.props;
+const { data, slug, entry } = item;
+const used = (await getWiki()).usedIn(slug);
+const { Content } = await render(entry);
+---
+
+<Base title={data.title} description={data.summary} searchable>
+  <h1>{data.title}</h1>
+  <p>{data.summary}</p>
+  <Content />
+  {data.links.length > 0 && (
+    <ul>{data.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}</ul>
+  )}
+  {used.length > 0 && (
+    <>
+    <h2>Used in</h2>
+    <ul>{used.map((s) => <li><PageLink slug={s} /></li>)}</ul>
+    </>
+  )}
+  {data.categories.length > 0 && (
+    <p>
+      Categories:{' '}
+      {data.categories.map((c) => <a href={href({ collection: 'categories', slug: c })}>{categoryTitle(c)}</a>).flatMap((a, i) => (i ? [', ', a] : [a]))}
+    </p>
+  )}
+</Base>

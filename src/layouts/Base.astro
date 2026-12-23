@@ -1,0 +1,60 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/themes/index.css';
+import '../styles/links.css';
+import '../styles/media.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { getWiki, href } from '../lib/wiki.ts';
+
+interface Props {
+  /** Page title; leave out on the main page. */
+  title?: string;
+  description?: string;
+  /** True for article pages: their main column goes into the search index. */
+  searchable?: boolean;
+}
+const { title, description, searchable = false } = Astro.props;
+const { site } = await getWiki();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} - ${site.title}` : site.title}</title>
+    <meta name="description" content={description ?? site.tagline} />
+    <link rel="icon" href="data:," />
+    <script is:inline>
+      // Before first paint, so that the page never flashes the wrong theme.
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('porcupedia-theme') ||
+          (matchMedia('(prefers-color-scheme: dark)').matches ? 'ink' : 'paper');
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <Header />
+    <div class="layout">
+      <div class="sidebar">
+        <nav aria-label="Site">
+          <ul>
+            <li><a href={href('home')}>Main page</a></li>
+            <li><a href={href('all')}>All pages</a></li>
+            <li><a href={href('map')}>Map</a></li>
+            <li><a href={href('search')}>Search</a></li>
+          </ul>
+        </nav>
+        <slot name="aside" />
+      </div>
+      <main id="content" data-pagefind-body={searchable ? '' : undefined}>
+        <slot />
+      </main>
+    </div>
+    <Footer />
+  </body>
+</html>

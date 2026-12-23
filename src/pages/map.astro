@@ -1,0 +1,18 @@
+---
+// A plain list of relations. The map issue draws them.
+import PageLink from '../components/PageLink.astro';
+import Base from '../layouts/Base.astro';
+import { getWiki, relationLabels } from '../lib/wiki.ts';
+
+const { projects, linksFrom } = await getWiki();
+const edges = projects.flatMap((p) => linksFrom(p.slug)).filter((e) => e.type === 'relation');
+---
+
+<Base title="Map">
+  <h1>Map</h1>
+  <ul>
+    {edges.map((e) => (
+      <li><PageLink slug={e.from} /> {relationLabels[e.relation!][0].toLowerCase()} <PageLink slug={e.to} /></li>
+    ))}
+  </ul>
+</Base>

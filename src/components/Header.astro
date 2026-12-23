@@ -1,0 +1,13 @@
+---
+import { getWiki, href } from '../lib/wiki.ts';
+import SearchBox from './SearchBox.astro';
+import ThemePicker from './ThemePicker.astro';
+
+const { site } = await getWiki();
+---
+
+<header class="site-header">
+  <a class="site-name" href={href('home')}>{site.title}</a>
+  <SearchBox />
+  <ThemePicker />
+</header>

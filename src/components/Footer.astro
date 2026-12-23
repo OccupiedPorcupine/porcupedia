@@ -1,0 +1,9 @@
+---
+import { getWiki, href } from '../lib/wiki.ts';
+
+const { pages } = await getWiki();
+---
+
+<footer class="site-footer">
+  {pages.length} pages · <a href={href('all')}>All pages</a> · <a href={href('map')}>Map</a>
+</footer>

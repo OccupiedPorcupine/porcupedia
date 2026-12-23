@@ -1,0 +1,3 @@
+/* Wiki links and sprites. Filled in by the sprites and links issue. */
+.icon { display: inline-block; flex: none; border: 1px solid currentColor; vertical-align: middle; }
+.page-link .icon { margin-right: 0.3em; }

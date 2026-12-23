@@ -1,0 +1,19 @@
+---
+import PageLink from '../../components/PageLink.astro';
+import Base from '../../layouts/Base.astro';
+import { getWiki, type Category } from '../../lib/wiki.ts';
+
+export async function getStaticPaths() {
+  const { categories } = await getWiki();
+  return categories.map((category) => ({ params: { category: category.slug }, props: { category } }));
+}
+interface Props {
+  category: Category;
+}
+const { category } = Astro.props;
+---
+
+<Base title={category.title}>
+  <h1>Category: {category.title}</h1>
+  <ul>{category.members.map((m) => <li><PageLink slug={m.slug} /></li>)}</ul>
+</Base>

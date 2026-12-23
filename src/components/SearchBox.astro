@@ -1,0 +1,8 @@
+---
+// Stub: a plain form that opens the search page. The search issue enhances it.
+import { href } from '../lib/graph.ts';
+---
+
+<form class="search-box" role="search" action={href('search')} method="get">
+  <input type="search" name="q" aria-label="Search the wiki" placeholder="Search" />
+</form>
