@@ -1,8 +1,85 @@
 ---
-// Stub. The themes issue draws the swatches and adds src/scripts/theme.ts.
-// Base.astro already applies the stored choice: html[data-theme] is one of
-// paper, ink, broadsheet, teletype or descent, kept in localStorage under
-// "porcupedia-theme".
+// The theme button and menu. html[data-theme] is one of the ids below, and the
+// choice is kept in localStorage under "porcupedia-theme". Paper and Ink are part
+// of every page; the other three sheets are fetched when one is chosen.
+import broadsheet from '../styles/themes/broadsheet.css?url&no-inline';
+import descent from '../styles/themes/descent.css?url&no-inline';
+import teletype from '../styles/themes/teletype.css?url&no-inline';
+
+const sheets: Record<string, string> = { broadsheet, teletype, descent };
+const themes = [
+  { id: 'paper', name: 'Paper' },
+  { id: 'ink', name: 'Ink' },
+  { id: 'broadsheet', name: 'Broadsheet' },
+  { id: 'teletype', name: 'Teletype' },
+  { id: 'descent', name: 'Descent' },
+];
 ---
 
-<div class="theme-picker" data-theme-picker></div>
+<div class="theme-picker" data-theme-picker data-sheets={JSON.stringify(sheets)} hidden>
+  <button type="button" class="theme-button" popovertarget="theme-menu">
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M1 1h14v14H1zm2 2v10h5V3z" fill-rule="evenodd"></path>
+    </svg>
+    <span>Theme</span>
+  </button>
+  <div class="theme-menu" id="theme-menu" popover>
+    <fieldset>
+      <legend>Theme</legend>
+      {themes.map(({ id, name }) => (
+        <label>
+          <input type="radio" name="theme" value={id} />
+          <svg class="theme-swatch" viewBox="0 0 32 24" shape-rendering="crispEdges" aria-hidden="true">
+            {id === 'paper' && (
+              <Fragment>
+                <path fill="#fff" d="M0 0h32v24H0z" />
+                <path fill="#111" d="M4 3h14v3H4zM4 8h24v1H4zM4 12h24v1H4zM4 15h21v1H4zM4 18h23v1H4z" />
+              </Fragment>
+            )}
+            {id === 'ink' && (
+              <Fragment>
+                <path fill="#000" d="M0 0h32v24H0z" />
+                <path fill="#ddd" d="M4 3h14v3H4zM4 8h24v1H4zM4 12h24v1H4zM4 15h21v1H4zM4 18h23v1H4z" />
+              </Fragment>
+            )}
+            {id === 'broadsheet' && (
+              <Fragment>
+                <path fill="#eee" d="M0 0h32v24H0z" />
+                <path fill="#111" d="M3 2h26v4H3zM3 7h26v1H3zM3 9h26v1H3zM16 11h1v11h-1zM3 12h11v1H3zM3 15h11v1H3zM3 18h11v1H3zM3 21h11v1H3zM19 12h10v7H19zM19 21h10v1H19z" />
+              </Fragment>
+            )}
+            {id === 'teletype' && (
+              <Fragment>
+                <path fill="#fff" d="M0 0h32v24H0z" />
+                <path fill="#888" d="M1 2h3v3H1zM1 8h3v3H1zM1 14h3v3H1zM1 20h3v3H1zM28 2h3v3h-3zM28 8h3v3h-3zM28 14h3v3h-3zM28 20h3v3h-3z" />
+                <path fill="#111" d="M7 4h4v3H7zM13 4h4v3h-4zM7 9h3v1H7zM11 9h3v1h-3zM15 9h3v1h-3zM19 9h3v1h-3zM7 11h3v1H7zM11 11h3v1h-3zM15 11h3v1h-3zM19 11h3v1h-3zM7 15h7v2H7zM16 15h9v2h-9zM7 19h11v2H7z" />
+              </Fragment>
+            )}
+            {id === 'descent' && (
+              <Fragment>
+                <path fill="#fff" d="M0 0h32v6H0z" />
+                <path fill="#ccc" d="M0 6h32v5H0z" />
+                <path fill="#888" d="M0 11h32v5H0z" />
+                <path fill="#444" d="M0 16h32v4H0z" />
+                <path fill="#000" d="M0 20h32v4H0zM0 5h32v1H0zM6 4h1v1H6zM24 3h1v2h-1z" />
+                <path fill="#fff" stroke="#000" d="M9.500 2.500h13v22h-13z" />
+              </Fragment>
+            )}
+          </svg>
+          {name}
+        </label>
+      ))}
+    </fieldset>
+  </div>
+</div>
+<script is:inline define:vars={{ sheets }}>
+  // Runs as the header is parsed. A sheet written here holds back the rest of the
+  // page, so a saved theme is there for the first paint.
+  var saved = document.documentElement.dataset.theme;
+  if (Object.hasOwn(sheets, saved)) {
+    document.write('<link rel="stylesheet" data-sheet="' + saved + '" href="' + sheets[saved] + '">');
+  }
+</script>
+<script>
+  import '../scripts/theme.ts';
+</script>
