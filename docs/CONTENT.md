@@ -55,6 +55,6 @@ Plain Markdown. Start headings at `##`. A project article usually has: an openin
 
 ## Images and animation
 
-PNG, JPG, WebP, SVG, GIF or animated WebP, as `icon`, `hero`, in `gallery` or in the body. An SVG is shown as it is, so keep it black and white or know that it will show in colour, and give it a `width` and `height`. A GIF or animated WebP gets a small mark and shows its first frame to readers who ask for reduced motion, wherever it is. Use a GIF for anything that is easier to show than say: at most 12 seconds, 960 pixels wide and 8 MB. Screenshots are 1600 pixels wide or less.
+PNG, JPG, WebP, SVG, GIF or animated WebP, as `icon`, `hero`, in `gallery` or in the body. An SVG is shown as it is, so keep it black and white or know that it will show in colour, and give it a `width` and `height`. A GIF or animated WebP gets a small mark and shows its first frame to readers who ask for reduced motion. An animated `icon` is always drawn as its first frame. Use a GIF for anything that is easier to show than say: at most 12 seconds, 960 pixels wide and 8 MB. Screenshots are 1600 pixels wide or less.
 
 Before saving a screenshot, check that it shows no secrets, tokens, addresses, account names, private messages or other people's details. The site may later be reachable from other devices.

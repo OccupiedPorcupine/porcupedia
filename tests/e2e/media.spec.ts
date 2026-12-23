@@ -85,6 +85,23 @@ test('no sample page shifts its layout', async ({ page }) => {
 
 const clock = '/wiki/tide-clock/';
 
+test('an animated page icon is drawn still, beside links and on its page', async ({ page, request }) => {
+  const places = [
+    [clock, '.infobox-icon img.icon'],
+    ['/all/', 'main img.icon[data-title="Tide Clock"]'],
+    ['/wiki/paper-lantern/', '.article-body a.wikilink img.icon[data-title="Tide Clock"]'],
+  ] as const;
+  for (const [route, icon] of places) {
+    await page.goto(route);
+    const sources = await page.locator(icon).evaluateAll((all) => all.map((img) => img.getAttribute('src')!));
+    expect(sources.length, route).toBeGreaterThan(0);
+    for (const src of sources) {
+      const file = await (await request.get(src)).body();
+      expect((await sharp(file).metadata()).pages ?? 1, `${route} ${src}`).toBe(1);
+    }
+  }
+});
+
 test('a GIF written in the body carries the mark and keeps still under reduced motion', async ({ page, browser, baseURL, request }) => {
   await page.goto(clock);
   await loadImages(page);

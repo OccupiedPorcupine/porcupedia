@@ -1,4 +1,5 @@
 ---
+icon: ./tick.gif
 title: Tide Clock
 summary: A wall clock with one hand that points at the height of a pretend sea.
 kind: tool

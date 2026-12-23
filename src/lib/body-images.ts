@@ -13,7 +13,7 @@ export const bodyImages = defineMdastPlugin({
   image(node, ctx) {
     const { url } = node;
     if (!ctx.fileURL || !/\.(gif|webp)$/i.test(url) || /^([a-z]+:|\/)/i.test(url)) return;
-    // Icons in wiki links are images too, and are left as they are.
+    // Icons in wiki links are images too; the wikilinks plugin marks its own.
     const properties = (node.data as { hProperties?: Record<string, unknown> } | undefined)?.hProperties;
     if (properties) return;
     const source = path.resolve(path.dirname(fileURLToPath(ctx.fileURL)), decodeURI(url));
@@ -39,6 +39,10 @@ async function finish(tag: string, source: string, linked: boolean): Promise<str
   const img = tag.replace(/\sdata-source="[^"]*"/, '');
   const input = await readFile(unescape(source));
   if (!(await isAnimated(input))) return img;
+  // An icon beside a link is only ever drawn still.
+  if (/\sclass="icon"/.test(img)) {
+    return img.replace(/\ssrcset="[^"]*"/, '').replace(/\ssrc="[^"]*"/, ` src="${await firstFrame(input, 64)}"`);
+  }
   const src = /\ssrc="([^"]*)"/.exec(img)![1]!;
   const width = Number(/\swidth="(\d+)"/.exec(img)![1]);
   const inside =
