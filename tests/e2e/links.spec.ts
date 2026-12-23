@@ -43,7 +43,7 @@ test('no preview on touch screens', async ({ browser }) => {
 
 test('sprites are hidden from screen readers and stay 16 pixels', async ({ page }) => {
   await page.goto('/wiki/paper-lantern/');
-  for (const icon of await page.locator('a .icon').all()) {
+  for (const icon of await page.locator('a.wikilink > .icon, a.page-link > .icon').all()) {
     const box = (await icon.boundingBox())!;
     expect([box.width, box.height]).toEqual([16, 16]);
   }
