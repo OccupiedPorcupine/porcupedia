@@ -5,5 +5,5 @@ const { pages } = await getWiki();
 ---
 
 <footer class="site-footer">
-  {pages.length} pages · <a href={href('all')}>All pages</a> · <a href={href('map')}>Map</a>
+  {pages.length} {pages.length === 1 ? 'page' : 'pages'} · <a href={href('all')}>All pages</a> · <a href={href('map')}>Map</a>
 </footer>

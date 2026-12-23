@@ -1,18 +1,94 @@
 ---
-// A plain list of relations. The map issue draws them.
+import Arrow from '../components/map/Arrow.astro';
+import { lineKinds, lineLabel } from '../components/map/kinds.ts';
+import Line from '../components/map/Line.astro';
+import MapView, { type Link } from '../components/map/MapView.astro';
 import PageLink from '../components/PageLink.astro';
 import Base from '../layouts/Base.astro';
-import { getWiki, relationLabels } from '../lib/wiki.ts';
+import { getWiki } from '../lib/wiki.ts';
+import '../styles/map.css';
 
-const { projects, linksFrom } = await getWiki();
-const edges = projects.flatMap((p) => linksFrom(p.slug)).filter((e) => e.type === 'relation');
+const { projects, items, linksFrom } = await getWiki();
+const edges = projects.flatMap((p) => linksFrom(p.slug));
+const relations: (Link & { note?: string | undefined })[] = edges
+  .filter((e) => e.type === 'relation')
+  .map((e) => ({ from: e.from, to: e.to, kind: e.relation!, note: e.note }));
+const builtWith: Link[] = edges
+  .filter((e) => e.type === 'builtWith')
+  .map((e) => ({ from: e.from, to: e.to, kind: 'built-with' }));
+const projectSlugs = projects.map((p) => p.slug);
+// Only items that some project uses; an unused one has nothing to show here.
+const used = new Set(builtWith.map((link) => link.to));
+const itemSlugs = items.map((p) => p.slug).filter((slug) => used.has(slug));
+
+const kinds = lineKinds.filter((kind) => [...relations, ...builtWith].some((link) => link.kind === kind));
 ---
 
-<Base title="Map">
-  <h1>Map</h1>
-  <ul>
-    {edges.map((e) => (
-      <li><PageLink slug={e.from} /> {relationLabels[e.relation!][0].toLowerCase()} <PageLink slug={e.to} /></li>
-    ))}
-  </ul>
+<Base title="Map" description="How the projects relate to each other.">
+  <div class="map">
+    <h1>Map</h1>
+    {projects.length === 0 ? (
+      <p>There are no projects to draw yet.</p>
+    ) : (
+      <>
+        {itemSlugs.length > 0 && (
+          <p class="map-control">
+            <label><input type="checkbox" id="map-items" /> Show items</label>
+          </p>
+        )}
+        {kinds.length > 0 && (
+          <ul class="legend" aria-label="Legend">
+            {kinds.map((kind) => (
+              <li class={kind === 'built-with' ? 'with-items' : undefined}>
+                <svg width="48" height="12" viewBox="0 0 48 12" aria-hidden="true">
+                  <defs><Arrow id={`key-${kind}`} /></defs>
+                  <Line kind={kind} points={[[1, 6], [47, 6]]} marker={`key-${kind}`} />
+                </svg>
+                {lineLabel(kind)}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div class="map-frame" tabindex="0" role="region" aria-label="Map drawing">
+          <MapView name="map-projects" label="Projects and their relations" slugs={projectSlugs} links={relations} />
+          {itemSlugs.length > 0 && (
+            <MapView
+              name="map-all"
+              label="Projects, items and their relations"
+              slugs={[...projectSlugs, ...itemSlugs]}
+              links={[...relations, ...builtWith]}
+            />
+          )}
+        </div>
+      </>
+    )}
+    {relations.length > 0 && (
+      <section aria-labelledby="relations">
+        <h2 id="relations">Relations as a list</h2>
+        <ul>
+          {relations.map((link) => (
+            <li>
+              <PageLink slug={link.from} /> {lineLabel(link.kind).toLowerCase()} <PageLink slug={link.to} />
+              {link.note && <span class="map-note">{link.note}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+    {builtWith.length > 0 && (
+      <section class="with-items" aria-labelledby="built-with">
+        <h2 id="built-with">Built with</h2>
+        <ul>
+          {projects.filter((p) => p.data.builtWith.length > 0).map((p) => (
+            <li>
+              <PageLink slug={p.slug} />:
+              <ul class="map-items-list">
+                {p.data.builtWith.map((slug) => <li><PageLink slug={slug} /></li>)}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
 </Base>
