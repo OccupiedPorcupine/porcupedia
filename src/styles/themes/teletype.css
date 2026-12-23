@@ -78,7 +78,7 @@
     border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='21' fill='none' stroke='%23333' shape-rendering='crispEdges'%3E%3Cpath d='M1.5 1.5h18v18h-18zM5.5 5.5h10v10h-10z'/%3E%3C/svg%3E") 7 repeat;
   }
   :root[data-theme='teletype'] .recipe { padding: 12px; }
-  :root[data-theme='teletype'] .slot { width: 8rem; background: var(--bg); }
+  :root[data-theme='teletype'] .slot { width: 7rem; padding-inline: 0; background: var(--bg); }
   :root[data-theme='teletype'] a.slot:is(:hover, :focus-visible) { background: var(--panel); }
   :root[data-theme='teletype'] :is(th, td) { border-style: dashed; }
   :root[data-theme='teletype'] .infobox-title { font-size: 1em; font-weight: 700; text-transform: uppercase; }
@@ -101,6 +101,8 @@
   :root[data-theme='teletype'] .site-header .search-box { flex-basis: 5rem; }
 }
 @media screen and (min-width: 40rem) {
+  /* Room for a name such as WebAssembly on one line. */
+  :root[data-theme='teletype'] .slot { width: 8rem; }
   :root[data-theme='teletype'] { --margin: 36px; }
 }
 

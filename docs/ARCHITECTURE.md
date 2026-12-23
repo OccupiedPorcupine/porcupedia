@@ -33,7 +33,7 @@ With Astro 7.5.3 in a folder with spaces and brackets in its path: the `glob()` 
 | `pnpm capture` | Takes screenshots listed in the content folder |
 | `pnpm test` | Unit tests (`tests/unit`) |
 | `pnpm e2e` | Playwright tests (`tests/e2e`) against a sample build |
-| `pnpm verify` | Type check, unit tests, sample build, e2e |
+| `pnpm verify` | Type check, unit tests, build time of 80 projects, sample build, e2e |
 
 ## Routes
 
@@ -49,8 +49,6 @@ With Astro 7.5.3 in a folder with spaces and brackets in its path: the `glob()` 
 | `/404.html` | Not found |
 
 ## Shared modules
-
-The foundation issue creates these with final signatures. Later issues fill in stubs without changing the signatures.
 
 - `src/lib/wiki.ts`: `getWiki()` loads everything once and returns projects, items, categories, and the derived graph: `linksFrom(slug)`, `linksTo(slug)`, `usedIn(itemSlug)`. An unknown reference is an error naming the file and field. `href(ref)` is the only way to build an internal URL.
 - `src/components/Icon.astro`: `slug`, `size` (16, 24, 32, 64, 128), optional `label`.
@@ -83,3 +81,7 @@ Measured on a built article page from the sample set, compressed:
 - No layout shift from images: every image has dimensions.
 - Images below the first screen are lazy. The largest first-screen image is eager with high fetch priority.
 - No requests to another origin.
+- A cold build of 80 projects takes 30 s or less.
+- Lighthouse on mobile settings: 95 or more in every category, for the main page and an article.
+
+`tests/e2e/budget.spec.ts`, `tests/build-time.mjs` and `scripts/lighthouse.mjs` check these. Lighthouse runs in CI.

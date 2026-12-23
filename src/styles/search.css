@@ -10,7 +10,9 @@
 }
 .search-dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 .search-bar { display: flex; gap: 0.5rem; }
-.search-bar input, .search-form input { flex: 1; min-width: 0; width: 100%; }
+.search-bar input { flex: 1; min-width: 0; width: 100%; }
+/* A row of its own when the filters would squeeze it. */
+.search-form input { flex: 1 1 14rem; min-width: 0; }
 .search-form { display: flex; flex-wrap: wrap; gap: var(--gap); }
 .search-form[hidden] { display: none; }
 .search-form label { display: flex; align-items: center; gap: 0.4rem; }

@@ -82,3 +82,61 @@ test('no sample page shifts its layout', async ({ page }) => {
     }
   }
 });
+
+const clock = '/wiki/tide-clock/';
+
+test('an animated page icon is drawn still, beside links and on its page', async ({ page, request }) => {
+  const places = [
+    [clock, '.infobox-icon img.icon'],
+    ['/all/', 'main img.icon[data-title="Tide Clock"]'],
+    ['/wiki/paper-lantern/', '.article-body a.wikilink img.icon[data-title="Tide Clock"]'],
+  ] as const;
+  for (const [route, icon] of places) {
+    await page.goto(route);
+    const sources = await page.locator(icon).evaluateAll((all) => all.map((img) => img.getAttribute('src')!));
+    expect(sources.length, route).toBeGreaterThan(0);
+    for (const src of sources) {
+      const file = await (await request.get(src)).body();
+      expect((await sharp(file).metadata()).pages ?? 1, `${route} ${src}`).toBe(1);
+    }
+  }
+});
+
+test('a GIF written in the body carries the mark and keeps still under reduced motion', async ({ page, browser, baseURL, request }) => {
+  await page.goto(clock);
+  await loadImages(page);
+  const swinging = { name: 'The hand swinging from high water to low' };
+  const body = page.getByRole('link', swinging);
+  await expect(body.locator('.media-mark')).toHaveText('GIF');
+  const animated = await body.locator('img').getAttribute('src');
+  const full = await (await request.get((await body.getAttribute('href'))!)).body();
+  expect((await sharp(full).metadata()).pages).toBeGreaterThan(1);
+  await expect(page.locator('[data-source]')).toHaveCount(0);
+
+  const context = await browser.newContext({ reducedMotion: 'reduce', baseURL: baseURL! });
+  const calm = await context.newPage();
+  const requested: string[] = [];
+  calm.on('request', (r) => requested.push(new URL(r.url()).pathname));
+  await calm.goto(clock);
+  await loadImages(calm);
+  expect(requested).not.toContain(animated);
+  const still = await calm.getByRole('link', swinging).locator('img').evaluate((el: HTMLImageElement) => el.currentSrc);
+  const file = await (await request.get(still)).body();
+  expect((await sharp(file).metadata()).pages ?? 1).toBe(1);
+  await context.close();
+});
+
+test('the infobox picture has its caption right under it', async ({ page }) => {
+  await page.goto(lantern);
+  const figure = page.locator('.infobox .media');
+  const link = (await figure.locator('.media-link').boundingBox())!;
+  const caption = (await figure.locator('figcaption').boundingBox())!;
+  expect(link.y - (await figure.boundingBox())!.y).toBeLessThan(2);
+  expect(caption.y - (link.y + link.height)).toBeLessThan(2);
+});
+
+test('an SVG works as a page image', async ({ page }) => {
+  await page.goto(clock);
+  await loadImages(page);
+  await expect(page.locator('.gallery img')).toHaveAttribute('src', /\.svg$/);
+});

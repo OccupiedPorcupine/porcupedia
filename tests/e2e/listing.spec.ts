@@ -58,7 +58,9 @@ test('the main page has its parts, without JavaScript', async ({ browser }) => {
   await context.close();
 });
 
-test('a slot shows one preview on focus and on hover, inside a narrow screen', async ({ page }) => {
+test('a slot shows one preview on focus and on hover, inside a narrow screen', async ({ page, browserName }) => {
+  // Safari only tabs to links with Option held, unless the reader asked otherwise.
+  const alt = browserName === 'webkit' ? 'Alt+' : '';
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto('/');
   const slots = page.locator('.inventory a');
@@ -66,8 +68,8 @@ test('a slot shows one preview on focus and on hover, inside a narrow screen', a
   for (let i = 0; i < projects.length; i++) {
     const slot = slots.nth(i);
     await slot.focus();
-    await page.keyboard.press('Shift+Tab');
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(`${alt}Shift+Tab`);
+    await page.keyboard.press(`${alt}Tab`);
     await expect(card).toHaveCount(1);
     await expect(card).toContainText((await slot.innerText()).trim());
     const box = (await card.boundingBox())!;

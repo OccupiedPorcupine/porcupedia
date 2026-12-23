@@ -1,6 +1,8 @@
 ---
 // A page's own icon, or else its logo in a frame, or else the sprite for its slug.
 import { getImage } from 'astro:assets';
+import { readFile } from 'node:fs/promises';
+import { firstFrame, isAnimated } from '../lib/animation.ts';
 import { resolveContentDir } from '../lib/content-dir.ts';
 import { iconBody, spriteBox } from '../lib/icon.ts';
 import { findLogo } from '../lib/logo.ts';
@@ -18,12 +20,16 @@ const { data } = (await getWiki()).page(slug);
 const card = { 'data-title': data.title, 'data-summary': data.summary };
 // Twice the size, for dense screens.
 const image = data.icon && (await getImage({ src: data.icon, width: Math.min(data.icon.width, size * 2) }));
+// An icon is too small to carry a GIF mark, so an animated one is drawn still.
+const file = (data.icon as { fsPath?: string } | undefined)?.fsPath;
+const input = file && /\.(gif|webp)$/i.test(file) ? await readFile(file) : undefined;
+const src = input && (await isAnimated(input)) ? await firstFrame(input, size * 2) : image?.src;
 const hasLogo =
   !image && findLogo(resolveContentDir(process.cwd()).dir, { slug, title: data.title, kind: data.kind }) !== undefined;
 ---
 
 {image ? (
-  <img class="icon" src={image.src} width={size} height={size} alt={label ?? ''} decoding="async" {...card} />
+  <img class="icon" src={src} width={size} height={size} alt={label ?? ''} decoding="async" {...card} />
 ) : (
   <svg
     class="icon"

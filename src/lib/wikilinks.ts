@@ -104,7 +104,13 @@ export function wikilinks(contentDir: string) {
             type: 'image',
             url: encodeURI(url.startsWith('.') ? url : `./${url}`),
             alt: '',
-            data: { hProperties: { class: 'icon', width: 32, height: 32, ...card } },
+            data: {
+              hProperties: {
+                class: 'icon', width: 32, height: 32, ...card,
+                // Lets the article draw an animated icon still.
+                ...(/\.(gif|webp)$/i.test(page.icon) ? { 'data-source': page.icon } : {}),
+              },
+            },
           });
         } else {
           parts.push({ type: 'html', value: spriteSvg(page.slug, page.kind, card, findLogo(contentDir, page) !== undefined) });

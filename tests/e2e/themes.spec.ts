@@ -122,8 +122,9 @@ test('the picker works by touch', async ({ browser }) => {
     await themeButton(page).tap();
     await page.locator('#theme-menu').getByText(names[theme], { exact: true }).tap();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-    // A tap outside closes the menu.
-    await page.touchscreen.tap(195, 60);
+    // A tap outside closes the menu. In the corner, where there is nothing else
+    // to hit: on the search field, Safari's engine also opens search.
+    await page.touchscreen.tap(4, 4);
     await expect(page.getByRole('group', { name: 'Theme' })).toBeHidden();
   }
   await context.close();
@@ -226,7 +227,7 @@ test('printing uses Paper colours', async ({ page }) => {
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });
 
-test('scrolling a long Descent page on a slow processor makes no long task', async ({ page }) => {
+test('scrolling a long Descent page on a slow processor makes no long task', { tag: '@timing' }, async ({ page }) => {
   await open(page, 'descent');
   await page.evaluate(() => {
     const body = document.querySelector('.article-body')!;
@@ -306,7 +307,8 @@ test('the header does not move when the page is drawn before the picker script r
 });
 
 for (const theme of themes) {
-  test(`${theme}: the search field's clear button is grey`, async ({ page }) => {
+  test(`${theme}: the search field's clear button is grey`, async ({ page, browserName }) => {
+    test.skip(browserName === 'firefox', 'Firefox draws no clear button');
     await open(page, theme);
     const field = page.locator('.search-box input');
     // Spaces bring up the button without drawing any text, whose antialiasing can
@@ -377,3 +379,20 @@ test('Teletype keeps each sprite in its own space', async ({ page }) => {
   }
   await expect(page.locator('.slot-link').first()).toHaveCSS('text-decoration-line', 'none');
 });
+
+for (const theme of themes) {
+  test(`${theme}: a one-word name stays on one line in a recipe`, async ({ page }) => {
+    await open(page, theme);
+    const lines = (word: string) =>
+      page.locator('.recipe .slot').first().evaluate((slot, text) => {
+        const label = [...slot.childNodes].findLast((node) => node.textContent?.trim())!;
+        label.textContent = text;
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        return new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size;
+      }, word);
+    expect(await lines('WebAssembly')).toBe(1);
+    await page.setViewportSize({ width: 320, height: 800 });
+    expect(await lines('TypeScript'), 'at 320').toBe(1);
+  });
+}

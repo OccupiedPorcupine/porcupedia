@@ -1,6 +1,7 @@
 ---
 // The finished Markdown, with the small-screen contents after its first
 // paragraph, as in an encyclopedia article.
+import { finishAnimations } from '../../lib/body-images.ts';
 import type { Entry } from './contents.ts';
 import ContentsList from './ContentsList.astro';
 import { enhance, splitLead } from './html.ts';
@@ -9,7 +10,9 @@ interface Props {
   entries: Entry[];
 }
 const { entries } = Astro.props;
-const [lead, rest] = splitLead(enhance(await Astro.slots.render('default')));
+const [lead, rest] = splitLead(
+  await finishAnimations(enhance(await Astro.slots.render('default'))),
+);
 ---
 
 <Fragment set:html={lead} />
