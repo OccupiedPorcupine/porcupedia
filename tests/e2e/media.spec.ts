@@ -126,6 +126,15 @@ test('a GIF written in the body carries the mark and keeps still under reduced m
   await context.close();
 });
 
+test('the infobox picture has its caption right under it', async ({ page }) => {
+  await page.goto(lantern);
+  const figure = page.locator('.infobox .media');
+  const link = (await figure.locator('.media-link').boundingBox())!;
+  const caption = (await figure.locator('figcaption').boundingBox())!;
+  expect(link.y - (await figure.boundingBox())!.y).toBeLessThan(2);
+  expect(caption.y - (link.y + link.height)).toBeLessThan(2);
+});
+
 test('an SVG works as a page image', async ({ page }) => {
   await page.goto(clock);
   await loadImages(page);

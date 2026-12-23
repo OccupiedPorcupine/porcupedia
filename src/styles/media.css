@@ -15,7 +15,7 @@
    dropping below it and leaving a gap. */
 .article-body p:has(> img, > .media-link) { display: flow-root; }
 /* An animation in the body: the margin goes around the link that holds it. */
-.article-body .media-link { margin: var(--gap) auto; }
+.article-body .media-link:not(.media > *) { margin: var(--gap) auto; }
 .article-body .media-link img:not(.icon) { margin: 0; }
 
 @media print {
