@@ -11,7 +11,12 @@ export default defineConfig({
   forbidOnly: !!process.env['CI'],
   reporter: 'list',
   use: { baseURL: `http://localhost:${port}` },
-  projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
+  projects: [
+    { name: 'chromium', use: devices['Desktop Chrome'], testIgnore: 'hosting.spec.ts' },
+    // After the rest: starting a container changes the machine's network, and on
+    // Linux the browser then drops whatever page it is loading.
+    { name: 'hosting', use: devices['Desktop Chrome'], testMatch: 'hosting.spec.ts', dependencies: ['chromium'] },
+  ],
   webServer: {
     command: `node node_modules/astro/bin/astro.mjs preview --port ${port} --ignore-lock`,
     url: `http://localhost:${port}`,
