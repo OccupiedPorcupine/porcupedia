@@ -1,0 +1,117 @@
+/* Loaded by project and item articles only. Where a rule replaces one in
+   base.css it is more specific, because the order of the two files is not fixed. */
+
+/* About 70 characters of body text. In rem, not ch, so that headings and code
+   blocks, with their own fonts, get the same column as paragraphs. */
+.article { --column: 44rem; }
+
+.lede { font-style: italic; color: var(--muted); }
+.article h2, .article h3 { display: flow-root; }
+.article h2, .article h3, .article [id^="user-content-"] { scroll-margin-top: var(--gap); }
+.anchor { margin-left: 0.4em; font-size: 0.75em; color: var(--muted); text-decoration: none; }
+.anchor:hover { text-decoration: underline; }
+
+.visually-hidden, .article .sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Infobox */
+.infobox { border: var(--rule-width) solid var(--rule); background: var(--panel); padding: 0.5rem; margin: 0 0 var(--gap); font-size: 0.9em; }
+.infobox-title { margin: 0 0 0.5rem; text-align: center; font-family: var(--font-heading); font-size: 1.35em; line-height: 1.25; }
+.infobox-icon { display: flex; justify-content: center; margin-bottom: 0.5rem; }
+.infobox .media { margin: 0 0 0.5rem; text-align: center; background: var(--bg); }
+.infobox .media img { margin: 0 auto; }
+.infobox table { display: table; width: 100%; }
+.infobox th, .infobox td { border-width: var(--rule-width) 0 0; padding: 0.3em 0.4em; overflow-wrap: anywhere; }
+.infobox th { width: 35%; overflow-wrap: normal; }
+.infobox ul { list-style: none; margin: 0; padding: 0; }
+
+/* Contents */
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc ol ol { padding-left: 1em; }
+.toc li { margin: 0.25em 0; }
+.toc-title { margin: var(--gap) 0 0.25em; padding-top: var(--gap); border-top: var(--rule-width) solid var(--rule); font-family: var(--font-heading); }
+.toc-side { display: none; font-size: 0.9em; }
+.toc-inline { display: flow-root; border: var(--rule-width) solid var(--rule); padding: 0.5em 0.8em; margin: 0 0 var(--gap); }
+.toc-inline summary { cursor: pointer; font-family: var(--font-heading); }
+
+/* Body typography */
+.article-body .table-scroll { max-width: 100%; overflow-x: auto; margin: var(--gap) 0; }
+.article-body .table-scroll table { display: table; min-width: 100%; }
+.article-body .table-scroll th { background: var(--panel); }
+.article-body .table-scroll :is(th, td) { min-width: 6em; overflow-wrap: normal; }
+.article-body blockquote { margin: var(--gap) 0; padding: 0 var(--gap); border-left: 3px solid var(--rule); color: var(--muted); }
+.article-body pre { display: flow-root; white-space: pre; }
+.article-body section[data-footnotes] { clear: both; margin-top: 2rem; border-top: var(--rule-width) solid var(--rule); font-size: 0.9em; }
+.article-body sup { line-height: 0; }
+
+/* Sections added after the body */
+.article section, .navbox, .categories { clear: both; }
+.article::after { content: ""; display: block; clear: both; }
+
+.recipe { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: var(--gap) 0; }
+.recipe ul { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
+.recipe li { display: flex; align-items: center; gap: 0.5rem; }
+.recipe li + li::before { content: "+"; content: "+" / ""; font-size: 1.3em; color: var(--muted); }
+.recipe p { margin: 0; }
+.recipe .arrow { font-size: 1.8em; line-height: 1; }
+.slot {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem;
+  width: 6.5rem; min-height: 6rem; padding: 0.4rem;
+  border: var(--rule-width) solid var(--rule); background: var(--panel);
+  text-align: center; font-size: 0.85em; line-height: 1.25; text-decoration: none; overflow-wrap: anywhere;
+}
+a.slot:hover, a.slot:focus-visible { border-color: var(--fg); text-decoration: underline; }
+.slot-current { border: 3px double var(--fg); }
+.result .slot { border-width: 2px; border-color: var(--fg); }
+
+.relations > div { margin-bottom: 0.75rem; }
+.relations dt { font-family: var(--font-heading); font-size: 1.1em; }
+.relations dd { margin: 0.2em 0 0.2em var(--gap); }
+.relations .note { color: var(--muted); }
+.relations .note::before { content: " · "; content: " · " / ""; }
+
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: var(--gap); margin: var(--gap) 0; }
+.gallery .media { margin: 0; border: var(--rule-width) solid var(--rule); padding: 0.4rem; }
+
+.navbox { margin-top: 2rem; border: var(--rule-width) solid var(--rule); font-size: 0.9em; }
+.navbox-row { display: flex; flex-wrap: wrap; }
+.navbox-row + .navbox-row { border-top: var(--rule-width) solid var(--rule); }
+.navbox-name { flex: 1 0 9rem; max-width: 100%; padding: 0.4em 0.6em; background: var(--panel); font-weight: 600; }
+.navbox ul { flex: 999 1 14rem; display: flex; flex-wrap: wrap; gap: 0.25em 1.25em; list-style: none; margin: 0; padding: 0.4em 0.6em; }
+.categories { display: flex; flex-wrap: wrap; gap: 0.25em 0.75em; margin-top: var(--gap); border: var(--rule-width) solid var(--rule); padding: 0.4em 0.6em; font-size: 0.9em; }
+.categories ul { display: flex; flex-wrap: wrap; gap: 0.25em 1em; list-style: none; margin: 0; padding: 0; }
+
+/* Narrow: the infobox and contents follow the first paragraph. */
+@media (max-width: 47.99rem) {
+  .article-body { display: flex; flex-direction: column; }
+  .article-body > * { order: 2; min-width: 0; max-width: 100%; }
+  .article-body > :is(.infobox, .toc-inline) { order: 1; }
+  .article-body > :is(.infobox, .toc-inline) + p { order: 0; }
+}
+
+@media (min-width: 48rem) {
+  .infobox { float: right; clear: right; width: 18rem; margin-left: 1.5rem; }
+}
+
+@media (min-width: 60rem) {
+  .toc-side { display: block; }
+  .toc-inline { display: none; }
+}
+
+/* Room for the infobox beside a column that stays about 70 characters wide. */
+@media (min-width: 75rem) {
+  main:has(> .article) { max-width: 63.5rem; }
+  .article-body > :not(.infobox), .article > section { max-width: var(--column); }
+}
+
+@media print {
+  body .site-header, body .site-footer, body .sidebar, .article .toc, .article .anchor, .article .navbox { display: none; }
+  main:has(> .article) { max-width: none; }
+  .infobox { float: right; width: 16rem; margin-left: 1rem; break-inside: avoid; }
+  .article-body { display: block; }
+  .article a[href^="http"]::after { content: " (" attr(href) ")"; overflow-wrap: anywhere; }
+  .article-body .table-scroll { overflow: visible; }
+  .article-body pre { white-space: pre-wrap; }
+  .recipe, .gallery .media { break-inside: avoid; }
+}

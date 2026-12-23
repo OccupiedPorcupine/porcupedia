@@ -1,0 +1,33 @@
+---
+// The frame that project and item articles share.
+import Base from '../../layouts/Base.astro';
+import '../../styles/article.css';
+import Body from './Body.astro';
+import type { Entry } from './contents.ts';
+import ContentsList from './ContentsList.astro';
+
+interface Props {
+  title: string;
+  summary: string;
+  entries: Entry[];
+}
+const { title, summary, entries } = Astro.props;
+---
+
+<Base title={title} description={summary} searchable>
+  {entries.length > 0 && (
+    <nav slot="aside" class="toc toc-side" aria-label="Contents">
+      <p class="toc-title">Contents</p>
+      <ContentsList entries={entries} />
+    </nav>
+  )}
+  <article class="article">
+    <h1>{title}</h1>
+    <p class="lede">{summary}</p>
+    <div class="article-body">
+      <slot name="infobox" />
+      <Body entries={entries}><slot /></Body>
+    </div>
+    <slot name="after" />
+  </article>
+</Base>

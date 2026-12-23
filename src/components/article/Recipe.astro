@@ -1,0 +1,34 @@
+---
+// Items, a plus between each, and an arrow to the project built from them.
+import { getWiki, href } from '../../lib/wiki.ts';
+import Icon from '../Icon.astro';
+
+interface Props {
+  project: string;
+  /** The item whose page this is: shown, not linked. */
+  current?: string;
+}
+const { project, current } = Astro.props;
+const { page } = await getWiki();
+const result = page(project);
+const items = result.collection === 'projects' ? [...new Set(result.data.builtWith)].map(page) : [];
+---
+
+<div class="recipe">
+  <ul class="ingredients" aria-label="Ingredients">
+    {items.map((item) => (
+      <li>
+        {item.slug === current ? (
+          <span class="slot slot-current" aria-current="page"><Icon slug={item.slug} size={32} /><span>{item.data.title}</span></span>
+        ) : (
+          <a class="slot" href={href(item)}><Icon slug={item.slug} size={32} /><span>{item.data.title}</span></a>
+        )}
+      </li>
+    ))}
+  </ul>
+  <span class="arrow" aria-hidden="true">→</span>
+  <p class="result">
+    <span class="visually-hidden">makes </span>
+    <a class="slot" href={href(result)}><Icon slug={result.slug} size={32} /><span>{result.data.title}</span></a>
+  </p>
+</div>
