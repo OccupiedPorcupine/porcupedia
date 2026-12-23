@@ -87,7 +87,7 @@ a.slot:hover, a.slot:focus-visible { border-color: var(--fg); text-decoration: u
   .article-body { display: flex; flex-direction: column; }
   .article-body > * { order: 2; min-width: 0; max-width: 100%; }
   .article-body > :is(.infobox, .toc-inline) { order: 1; }
-  .article-body > :is(.infobox, .toc-inline) + p { order: 0; }
+  .article-body > .infobox + p { order: 0; }
 }
 
 @media (min-width: 48rem) {
