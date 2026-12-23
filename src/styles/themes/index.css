@@ -1,1 +1,20 @@
-/* The themes issue adds one file per theme beside this one and imports it here. */
+/* Paper and Ink are always here. Broadsheet, Teletype and Descent are loaded by
+   ThemePicker.astro when chosen. */
+@import './paper.css';
+@import './ink.css';
+@import './picker.css';
+
+/* A chosen theme that is still loading is held back, so that the page is never
+   drawn in the wrong one. Its own sheet reveals it; if that never arrives, the
+   page appears anyway. */
+@media screen {
+  :root:is([data-theme='broadsheet'], [data-theme='teletype'], [data-theme='descent']) body {
+    visibility: hidden;
+    animation: theme-late 0s 3s forwards;
+  }
+}
+@keyframes theme-late { to { visibility: visible; } }
+
+/* The short cross-fade when the theme changes. */
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 220ms; }
