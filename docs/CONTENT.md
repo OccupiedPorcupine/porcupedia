@@ -44,6 +44,8 @@ categories: [lighting]            # one or more category slugs
 
 `title`, `summary`, `kind` (`technology`, `service`, `device`, `concept`), and optional `icon`, `links`, `categories`. An item page may have no body: the engine lists every project it is used in.
 
+A `technology` or `service` gets its real logo without any setting when its title or slug matches [Simple Icons](https://simpleicons.org). Otherwise, or to choose another, put `logo.svg` beside `index.md`: it needs a `viewBox` and plain `<path>` outlines (no shapes or transforms), and is drawn in one colour. Note where you got it and check its licence.
+
 ## Body
 
 Plain Markdown. Start headings at `##`. A project article usually has: an opening paragraph that says what it is, **What it does**, **How it works**, **History**, **Trivia**. Leave out a section that has nothing to say.
