@@ -87,9 +87,20 @@ Add one when it shows something faster than words: the main screen, an animation
 
 - Use the project's own images, but only ones the user or their team made. Credit others or leave them out.
 - **Screenshots and GIFs:** describe them in `content/capture.json` and run `pnpm capture --only <slug>`. See `docs/CAPTURE.md`.
+- **A page that names an image fails `pnpm check:content` with `missing file` until the image exists.** That is expected: capture first, then check. Capturing does not need the check to pass.
+- **To retake one image**, delete that file and run `pnpm capture --only <slug>`, which takes only what is missing. `--force` cannot pick one image: it replaces every image listed for the pages it runs on.
+- **When the documented project is this wiki**, never photograph the site with the real pages. Clone this repository into a new folder outside this one. It has no `content/`, so it builds the fictional sample set: run `pnpm install`, `pnpm build` and `pnpm preview` there. Then, back in this checkout, capture from the address the preview printed. If port 4321 was taken, check that the address is that clone's site and not another one. Stop it afterwards with Ctrl+C, or with `pnpm exec astro preview stop` in that clone if it was left running in the background.
 - **Diagrams:** the site does not draw diagrams from text such as Mermaid, so make an image. One way: write an HTML file in `content/_diagrams/` in black, white and grey, and capture it with a `capture.json` entry that uses `file`, with a `viewport` that fits the drawing. Say in the caption if a picture is an illustration rather than a real screen.
 - Place images with `hero`, `gallery` or `![What it shows](./file.png)`. All need alt text. Sizes and formats are in `docs/CONTENT.md`.
-- **Open every image and look at it** before keeping it, frame by frame for a GIF. Check for secrets, real names, addresses, notifications and other windows.
+- **Open every image and look at it** before keeping it. Check for secrets, real names, addresses, notifications and other windows.
+- **Look at a GIF frame by frame.** Split it into a temporary folder, open every frame, then delete the folder:
+
+  ```sh
+  frames=$(mktemp -d)
+  ffmpeg -loglevel error -i content/projects/<slug>/<name>.gif -fps_mode passthrough "$frames/%03d.png"
+  echo "$frames"
+  ```
+- **Tell the user when a picture shows the names of private or local projects**, such as a map, a list or search results: say which picture and which names. They may host the site publicly later.
 
 ## 6. Check and rebuild
 
@@ -105,4 +116,4 @@ Then open the new page at `http://localhost:<port>/wiki/<slug>/` (items are unde
 
 Run `git status` last: nothing from `content/` may appear.
 
-Tell the user which page you added, what you left out because you could not confirm it, and anything you need them to decide.
+Tell the user which page you added, what you left out because you could not confirm it, which pictures show private or local project names, and anything you need them to decide.
