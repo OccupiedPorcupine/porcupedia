@@ -77,7 +77,9 @@ categories: [<category slugs>]
 
 ### New item pages
 
-If the project needs an item that does not exist, ask before adding it, unless the user asked for that item. An item needs `title`, `summary`, `kind` and usually `categories`, and may have no body. Follow `docs/CONTENT.md` for its icon.
+If the project needs an item that does not exist, ask before adding it, unless the user asked for that item. An item needs `title`, `summary`, `kind` and usually `categories`, and may have no body.
+
+A `technology` or `service` shows its real logo inside the chip or cloud, so do not give it an `icon`, which would replace that symbol. The logo is found by the title, then the slug, on [Simple Icons](https://simpleicons.org). If none is found, or it is the wrong brand, put the official one-colour `logo.svg` beside `index.md`; `docs/CONTENT.md` says what the file may contain. Open the page and check that the logo is the right one. A device or concept keeps its generated symbol.
 
 ## 5. Add pictures where they help
 
