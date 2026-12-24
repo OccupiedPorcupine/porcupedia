@@ -7,9 +7,9 @@ import ts from 'typescript';
 import { resolveContentDir } from '../../src/lib/content-dir.ts';
 import { listPages, splitFrontmatter } from '../../src/lib/content-index.ts';
 import { href } from '../../src/lib/graph.ts';
+import { out as dist } from '../output.mjs';
 import { root } from '../run.mjs';
 
-const dist = path.join(root, 'dist');
 const output = path.join(dist, 'pagefind');
 
 const escape = (value) =>

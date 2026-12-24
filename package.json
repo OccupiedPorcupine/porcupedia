@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "astro dev --port 4321",
     "build": "node scripts/build.mjs",
+    "build:public": "node scripts/build-public.mjs",
+    "deploy:public": "node scripts/deploy-public.mjs",
     "preview": "astro preview --port 4321",
     "check": "astro check",
     "check:content": "node scripts/check-content.mjs",
