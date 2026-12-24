@@ -152,7 +152,10 @@ export function publish(from: string, to: string, config = readPublishConfig(fro
 
   const leaks: string[] = [];
   const check = (file: string, text: string): void => {
-    for (const { name, line } of mentions(text, names)) leaks.push(`${file}:${line}: names "${name}"`);
+    // The line is quoted because the copy's line numbers are not the source's.
+    for (const { name, line } of mentions(text, names)) {
+      leaks.push(`${file}: names "${name}" in: ${text.split('\n')[line - 1]!.trim().slice(0, 120)}`);
+    }
   };
 
   rmSync(to, { recursive: true, force: true });
