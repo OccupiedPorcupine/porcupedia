@@ -22,7 +22,7 @@ status: active     # active, finished, paused, archived
 visibility: local  # public, private, local: where the source code lives
 started: 2030-01   # year-month, optional
 updated: 2030-06   # year-month, optional
-icon: ./icon.png   # optional: square; without it a pixel sprite is generated
+icon: ./favicon.svg   # the project's own favicon, see below; without an icon a pixel sprite is generated
 hero: { src: ./hero.gif, alt: What it shows, caption: Optional }   # optional
 stats:             # optional: extra infobox rows, at most 8
   - { label: Platform, value: macOS }
@@ -39,6 +39,15 @@ categories: [lighting]            # one or more category slugs
 ```
 
 `relation` is one of `part-of`, `runs-on`, `feeds`, `controls`, `shares-code-with`, `based-on`, `replaces`, `related-to`. Write each relation once, on the project it reads naturally from. The other page shows it automatically in reverse, for example "Fed by".
+
+## Project icons
+
+A project with a favicon of its own uses it as its `icon`: copy the file beside `index.md`, unchanged and in its own colours. Without one, leave `icon` out and the page gets its pixel sprite.
+
+- Look for the `<link rel="icon">` in the project's HTML, or its framework's equivalent such as `app/favicon.ico` or `app/icon.svg`. A `data:` link holds the whole SVG, percent-encoded: decode it into `favicon.svg`.
+- A framework's default does not count, such as `vite.svg` or the `favicon.ico` that Next.js creates. Neither does a blank placeholder, or one that belongs to someone else's code kept inside the project.
+- `.ico` is not supported: use the SVG or PNG the project also ships, or convert it to PNG.
+- Check it at link size and infobox size on Paper and on Ink. If it is dark on a clear background and vanishes on Ink, use the project's app icon with a background instead.
 
 ## Item frontmatter
 
