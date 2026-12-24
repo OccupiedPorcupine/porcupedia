@@ -95,7 +95,8 @@ Items are published when a public page uses them. Relations, recipes and
 featured entries that point at a left-out page are dropped.
 
 The build stops if public text still names a left-out project, an excluded item
-or a dropped credit. Fix it in one of two ways, neither of which changes the
+or a dropped credit, also when its words are joined, as in `quiet-harbour-api`, a
+category or a file name. Fix it in one of two ways, neither of which changes the
 full wiki:
 
 - Wrap the words in `<!-- private -->` and `<!-- /private -->`. The public build

@@ -57,6 +57,28 @@ test('text that still names a left-out page stops the build', () => {
   }
 });
 
+test('a left-out name is found however its words are joined', () => {
+  for (const body of [
+    'See quiet-harbour-api.',
+    'See QuietHarbour.',
+    'See quiet_harbour.',
+    'Quiet&nbsp;**Harbour**',
+    '[code](https://example.com/sam/hush-app)',
+  ]) {
+    assert.throws(() => publish(content(files('', body)), path.join(temp, 'joined'), config), /names "/, body);
+  }
+  // Part of a longer word is another word.
+  publish(content(files('', 'It hushes. A thrush sings.')), path.join(temp, 'joined'), config);
+});
+
+test('a category or a file cannot carry a left-out name', () => {
+  const to = path.join(temp, 'category');
+  const page = project('Shown').replace('[things]', '[quiet-harbour]');
+  assert.throws(() => publish(content({ ...files(), 'projects/shown/index.md': page }), to, config), /names "/);
+  const image = content({ ...files('', '![A view](./hush-view.png)'), 'projects/shown/hush-view.png': 'x' });
+  assert.throws(() => publish(image, to, config), /names "/);
+});
+
 test('private blocks are cut, and public.md replaces the page', () => {
   const to = path.join(temp, 'cut');
   publish(content(files('', 'Open.<!-- private --> Quiet Harbour.<!-- /private --><!-- hush -->')), to, config);

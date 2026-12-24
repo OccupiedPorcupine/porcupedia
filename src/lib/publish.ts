@@ -122,11 +122,19 @@ function mediaOf(page: Page): string[] {
     .map((v) => decodeURI(v));
 }
 
-/** Every place in `text` that names something that must not be published. */
+// What may stand between the words of a name: spaces, dashes, underscores, or
+// Markdown and HTML that a reader does not see. Also nothing, as in "QuietHarbour".
+const gap = String.raw`(?:[\s\p{Pd}_*~\x60./+]|%20|&nbsp;|&#160;|</?\w+>)*`;
+
+/**
+ * Every place in `text` that names something that must not be published, however
+ * its words are joined: `quiet-harbour-api` and `**Quiet** Harbour` name Quiet Harbour.
+ */
 export function mentions(text: string, names: string[]): { name: string; line: number }[] {
   return names.flatMap((name) => {
-    const words = name.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-    const pattern = new RegExp(`(?<![\\p{L}\\p{N}-])${words.join('\\s+')}(?![\\p{L}\\p{N}-])`, 'giu');
+    const words = name.match(/[\p{L}\p{N}]+/gu) ?? [];
+    if (words.length === 0) return [];
+    const pattern = new RegExp(`(?<![\\p{L}\\p{N}])${words.join(gap)}(?![\\p{L}\\p{N}])`, 'giu');
     return [...text.matchAll(pattern)].map((m) => ({ name, line: text.slice(0, m.index).split('\n').length }));
   });
 }
