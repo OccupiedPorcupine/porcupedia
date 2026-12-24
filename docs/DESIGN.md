@@ -10,7 +10,7 @@ The base is an encyclopedia: calm, dense, black on white, text first. The surpri
 - System fonts only. Headings: a serif stack in the encyclopedia style. Body: a system sans stack. Themes may change both.
 - Square corners, 1px rules, no shadows, gradients or glass.
 - Works from 320px to very wide screens, with touch, mouse and keyboard, and when printed.
-- `prefers-reduced-motion` stops theme motion and animated images.
+- `prefers-reduced-motion` stops theme motion. GIFs in the content play for everyone.
 
 ## Page frame
 

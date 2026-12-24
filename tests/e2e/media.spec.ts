@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import sharp from 'sharp';
 
 const lantern = '/wiki/paper-lantern/';
+const clock = '/wiki/tide-clock/';
 
 /** Scrolls through the page so that lazy images load, and waits for them. */
 async function loadImages(page: Page) {
@@ -26,22 +27,16 @@ test('an animation plays, carries a GIF mark and links to the full file', async 
   }
 });
 
-test('with reduced motion the animation is not requested', async ({ page, browser, baseURL, request }) => {
-  await page.goto(lantern);
-  const animated = await page.locator('.media:has(.media-mark) img').getAttribute('src');
-
-  // A new browser context, so that nothing was loaded before the preference.
+test('animations play by themselves, also under reduced motion', async ({ browser, baseURL, request }) => {
   const context = await browser.newContext({ reducedMotion: 'reduce', baseURL: baseURL! });
-  const calm = await context.newPage();
-  const requested: string[] = [];
-  calm.on('request', (r) => requested.push(new URL(r.url()).pathname));
-  await calm.goto(lantern);
-  await loadImages(calm);
-
-  expect(requested).not.toContain(animated);
-  const still = await calm.locator('.media:has(.media-mark) img').evaluate((el: HTMLImageElement) => el.currentSrc);
-  const file = await (await request.get(still)).body();
-  expect((await sharp(file).metadata()).pages ?? 1).toBe(1);
+  const page = await context.newPage();
+  for (const [route, place] of [[lantern, '.infobox'], [clock, '.article-body']] as const) {
+    await page.goto(route);
+    await loadImages(page);
+    const shown = await page.locator(`${place} .media-link:has(.media-mark) img`).first().evaluate((el: HTMLImageElement) => el.currentSrc);
+    expect((await sharp(await (await request.get(shown)).body()).metadata()).pages, route).toBeGreaterThan(1);
+    await expect(page.getByRole('button', { name: /GIF/ })).toHaveCount(0);
+  }
   await context.close();
 });
 
@@ -83,8 +78,6 @@ test('no sample page shifts its layout', async ({ page }) => {
   }
 });
 
-const clock = '/wiki/tide-clock/';
-
 test('an animated page icon is drawn still, beside links and on its page', async ({ page, request }) => {
   const places = [
     [clock, '.infobox-icon img.icon'],
@@ -102,28 +95,14 @@ test('an animated page icon is drawn still, beside links and on its page', async
   }
 });
 
-test('a GIF written in the body carries the mark and keeps still under reduced motion', async ({ page, browser, baseURL, request }) => {
+test('a GIF written in the body carries the mark and links to the full file', async ({ page, request }) => {
   await page.goto(clock);
   await loadImages(page);
-  const swinging = { name: 'The hand swinging from high water to low' };
-  const body = page.getByRole('link', swinging);
+  const body = page.getByRole('link', { name: 'The hand swinging from high water to low' });
   await expect(body.locator('.media-mark')).toHaveText('GIF');
-  const animated = await body.locator('img').getAttribute('src');
   const full = await (await request.get((await body.getAttribute('href'))!)).body();
   expect((await sharp(full).metadata()).pages).toBeGreaterThan(1);
   await expect(page.locator('[data-source]')).toHaveCount(0);
-
-  const context = await browser.newContext({ reducedMotion: 'reduce', baseURL: baseURL! });
-  const calm = await context.newPage();
-  const requested: string[] = [];
-  calm.on('request', (r) => requested.push(new URL(r.url()).pathname));
-  await calm.goto(clock);
-  await loadImages(calm);
-  expect(requested).not.toContain(animated);
-  const still = await calm.getByRole('link', swinging).locator('img').evaluate((el: HTMLImageElement) => el.currentSrc);
-  const file = await (await request.get(still)).body();
-  expect((await sharp(file).metadata()).pages ?? 1).toBe(1);
-  await context.close();
 });
 
 test('the infobox picture has its caption right under it', async ({ page }) => {
@@ -164,28 +143,3 @@ for (const [device, viewport] of [['desktop', { width: 1280, height: 800 }], ['p
     }
   });
 }
-
-test('under reduced motion a still animation can be played and stopped', async ({ browser, baseURL, request }) => {
-  const context = await browser.newContext({ reducedMotion: 'reduce', baseURL: baseURL! });
-  const page = await context.newPage();
-  for (const [route, figure] of [[lantern, '.infobox'], [clock, '.article-body']] as const) {
-    await page.goto(route);
-    const frame = page.locator(`${figure} .media-frame`).first();
-    const frames = async () => {
-      const src = await frame.locator('img').evaluate((el: HTMLImageElement) => el.currentSrc);
-      return src ? (await sharp(await (await request.get(src)).body()).metadata()).pages ?? 1 : 0;
-    };
-    await frame.scrollIntoViewIfNeeded();
-    await expect.poll(frames).toBe(1);
-    await frame.getByRole('button', { name: 'Play GIF' }).click();
-    await expect.poll(frames).toBeGreaterThan(1);
-    await frame.getByRole('button', { name: 'Stop GIF' }).click();
-    await expect.poll(frames).toBe(1);
-  }
-  await context.close();
-});
-
-test('with motion allowed there is nothing to press', async ({ page }) => {
-  await page.goto(lantern);
-  await expect(page.locator('.media-play')).toBeHidden();
-});

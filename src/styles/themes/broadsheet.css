@@ -127,7 +127,7 @@
       justify-items: center;
       isolation: isolate;
     }
-    :root[data-theme='broadsheet'] :is(.media-link, .article-body p:has(> img:only-child)) > :is(img, picture) {
+    :root[data-theme='broadsheet'] :is(.media-link, .article-body p:has(> img:only-child)) > img {
       grid-area: 1 / 1;
       background: #fff;
     }

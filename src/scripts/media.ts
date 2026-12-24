@@ -1,27 +1,4 @@
-// Pictures open over the page, and an animation held still can be played. With
-// no script a picture is a plain link to its file.
-const still = '(prefers-reduced-motion: reduce)';
-
-for (const source of document.querySelectorAll<HTMLSourceElement>(`.media-link source[media="${still}"]`)) {
-  const link = source.closest('.media-link')!;
-  // Inside a link of the writer's own, the button goes around that one.
-  const whole = link.closest('a') ?? link;
-  const frame = document.createElement('div');
-  const button = document.createElement('button');
-  frame.className = 'media-frame';
-  button.type = 'button';
-  button.className = 'media-play';
-  button.title = 'Held still because your device asks for reduced motion';
-  button.textContent = '▶ Play GIF';
-  button.addEventListener('click', () => {
-    const play = source.media === still;
-    source.media = play ? 'not all' : still;
-    button.textContent = play ? '■ Stop GIF' : '▶ Play GIF';
-  });
-  whole.replaceWith(frame);
-  frame.append(whole, button);
-}
-
+// A picture opens over the page. With no script it is a plain link to its file.
 addEventListener('click', (event) => {
   const { button, ctrlKey, metaKey, shiftKey, altKey } = event;
   // A click meant to open the file in a new tab is left alone.
