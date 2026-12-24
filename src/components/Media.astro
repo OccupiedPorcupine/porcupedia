@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import { stillFrame, isAnimated } from '../lib/animation.ts';
+import { isAnimated } from '../lib/animation.ts';
 
 interface Props {
   src: ImageMetadata;
@@ -39,26 +39,21 @@ const shown = vector
     );
 const width = Number(shown?.attributes['width'] ?? src.width);
 const height = Number(shown?.attributes['height'] ?? src.height);
-
-const still = animated && data ? await stillFrame(data, shownWidth) : undefined;
 ---
 
 <figure class="media">
   <a class="media-link" href={full.src} style={`--ratio:${+(width / height).toFixed(4)}`}>
-    <picture>
-      {still && <source media="(prefers-reduced-motion: reduce)" srcset={still} />}
-      <img
-        src={shown?.src ?? src.src}
-        srcset={shown?.srcSet.attribute || undefined}
-        sizes={shown?.srcSet.attribute ? SIZES : undefined}
-        width={width}
-        height={height}
-        alt={alt}
-        loading={priority ? 'eager' : 'lazy'}
-        fetchpriority={priority ? 'high' : 'auto'}
-        decoding="async"
-      />
-    </picture>
+    <img
+      src={shown?.src ?? src.src}
+      srcset={shown?.srcSet.attribute || undefined}
+      sizes={shown?.srcSet.attribute ? SIZES : undefined}
+      width={width}
+      height={height}
+      alt={alt}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+      decoding="async"
+    />
     {animated && <span class="media-mark" aria-hidden="true">GIF</span>}
   </a>
   {caption && <figcaption>{caption}</figcaption>}

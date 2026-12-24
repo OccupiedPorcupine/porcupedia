@@ -13,20 +13,10 @@
 .article-body img:not(.icon) { display: block; margin: var(--gap) auto; }
 /* Beside the infobox the image shrinks into the space left, instead of
    dropping below it and leaving a gap. */
-.article-body p:has(> img, > .media-link, > .media-frame) { display: flow-root; }
+.article-body p:has(> img, > .media-link) { display: flow-root; }
 /* An animation in the body: the margin goes around the link that holds it. */
-.article-body :is(.media-link, .media-frame):not(.media *) { margin: var(--gap) auto; }
+.article-body .media-link:not(.media *) { margin: var(--gap) auto; }
 .article-body .media-link img:not(.icon) { margin: 0; }
-
-
-/* A still animation can be played. The button is added by script, around the
-   link, because a link cannot hold a button. */
-.media-frame { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; }
-.article-body .media-frame > .media-link, .media-frame > .media-link { margin: 0 auto; }
-.media-play { display: none; position: absolute; left: 0; bottom: 0; min-height: 2.75rem; border-color: var(--fg); cursor: pointer; }
-@media (prefers-reduced-motion: reduce) {
-  .media-play { display: block; }
-}
 
 /* A picture opened over the page. The dialog fills the window, so anything
    around the picture is outside it. */
@@ -40,5 +30,5 @@
 :root:has(.lightbox[open]) { overflow: hidden; }
 
 @media print {
-  .media-mark, .media-play { display: none; }
+  .media-mark { display: none; }
 }

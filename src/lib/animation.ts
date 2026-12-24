@@ -33,7 +33,7 @@ export async function stillPage(input: Buffer): Promise<number> {
 }
 
 /**
- * That frame, for readers who ask for reduced motion, as an address. Astro's
+ * That frame, for an animated icon, as an address. Astro's
  * image service keeps every frame, so this one is made here and written beside
  * its images.
  */

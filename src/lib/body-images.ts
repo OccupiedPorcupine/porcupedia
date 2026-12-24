@@ -1,7 +1,6 @@
 // A GIF written in a page's body gets what `hero` and `gallery` give one: a
-// mark, a link to the whole file, and a still frame under reduced motion. The
-// Markdown plugin notes where each such file is; the article then finishes the
-// HTML, once Astro has made the images.
+// mark and a link to the whole file. The Markdown plugin notes where each such
+// file is; the article then finishes the HTML, once Astro has made the images.
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -44,11 +43,8 @@ async function finish(tag: string, source: string, linked: boolean): Promise<str
     return img.replace(/\ssrcset="[^"]*"/, '').replace(/\ssrc="[^"]*"/, ` src="${await stillFrame(input, 64)}"`);
   }
   const src = /\ssrc="([^"]*)"/.exec(img)![1]!;
-  const width = Number(/\swidth="(\d+)"/.exec(img)![1]);
-  const inside =
-    `<picture><source media="(prefers-reduced-motion: reduce)" srcset="${await stillFrame(input, width)}">${img}</picture>` +
-    '<span class="media-mark" aria-hidden="true">GIF</span>';
-  // A link cannot hold a link: an image already in one only gets the still.
+  const inside = `${img}<span class="media-mark" aria-hidden="true">GIF</span>`;
+  // A link cannot hold a link: an image already in one only gets the mark.
   return linked ? `<span class="media-link">${inside}</span>` : `<a class="media-link" href="${src}">${inside}</a>`;
 }
 
