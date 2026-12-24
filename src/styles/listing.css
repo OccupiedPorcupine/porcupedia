@@ -9,7 +9,10 @@ main:has(.listing) { max-width: none; }
 .box h2 { font-size: 1.25rem; }
 .box ul { margin: 0; padding-left: 1.2em; }
 .box li + li, .facts li + li { margin-top: 0.4em; }
-.featured .media img { display: block; margin: 0 auto; max-height: 20rem; width: auto; }
+/* At most 20rem tall. The limit is a width, worked out from the image's shape, so
+   that its space is kept before it has loaded. */
+.featured .media-link { max-width: min(100%, 20rem * var(--ratio)); }
+.featured .media img { display: block; margin: 0 auto; }
 .featured-icon .icon { display: block; margin: 0 auto; }
 .recent time { display: block; color: var(--muted); font-size: 0.9em; }
 
