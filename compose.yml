@@ -36,6 +36,18 @@ services:
       - "127.0.0.1:${WIKI_PORT:-8080}:8080"
     volumes:
       - site:/srv:ro
+    user: "1000:1000"
+    read_only: true
+    tmpfs: [/data, /config, /tmp]
+    cap_drop: [ALL]
+    # Caddy's program file carries this one and will not start without it.
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      start_period: 10s
+      start_interval: 1s
     restart: unless-stopped
 
 volumes:

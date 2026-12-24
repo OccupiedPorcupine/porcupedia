@@ -1,6 +1,7 @@
 // Lighthouse, on mobile settings, for the main page and an article of a running
 // server: `node scripts/lighthouse.mjs http://localhost:8080`. It is fetched with
-// `pnpm dlx`, so that it is not a dependency of the site.
+// `pnpm dlx`, so that it is not a dependency of the site. The server asks search
+// engines to stay away on purpose, so that one audit is left out.
 import { execFileSync } from 'node:child_process';
 import { chromium } from '@playwright/test';
 
@@ -11,7 +12,7 @@ let failed = false;
 for (const route of paths) {
   const json = execFileSync(
     'pnpm',
-    ['dlx', 'lighthouse@13.9.1', base + route, '--output=json', '--quiet', '--chrome-flags=--headless=new --no-sandbox'],
+    ['dlx', 'lighthouse@13.9.1', base + route, '--output=json', '--quiet', '--skip-audits=is-crawlable', '--chrome-flags=--headless=new --no-sandbox'],
     { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env: { ...process.env, CHROME_PATH: chromium.executablePath() } },
   );
   const { categories, audits } = JSON.parse(json);

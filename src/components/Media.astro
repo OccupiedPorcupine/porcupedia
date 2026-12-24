@@ -44,7 +44,7 @@ const still = animated && data ? await firstFrame(data, shownWidth) : undefined;
 ---
 
 <figure class="media">
-  <a class="media-link" href={full.src}>
+  <a class="media-link" href={full.src} style={`--ratio:${+(width / height).toFixed(4)}`}>
     <picture>
       {still && <source media="(prefers-reduced-motion: reduce)" srcset={still} />}
       <img

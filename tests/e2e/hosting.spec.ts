@@ -50,7 +50,14 @@ test('status codes, caching and compression', async ({ request }) => {
   const etag = home.headers()['etag']!;
   expect(etag).toBeTruthy();
   expect((await request.get(base, { headers: { 'If-None-Match': etag } })).status()).toBe(304);
-  expect(['gzip', 'zstd']).toContain(home.headers()['content-encoding']);
+  expect(['br', 'gzip', 'zstd']).toContain(home.headers()['content-encoding']);
+  const packed = await request.get(base, { headers: { 'Accept-Encoding': 'br' } });
+  expect(packed.headers()['content-encoding']).toBe('br');
+
+  expect(home.headers()['content-security-policy']).toBe("frame-ancestors 'none'");
+  expect(home.headers()['x-content-type-options']).toBe('nosniff');
+  expect(home.headers()['x-robots-tag']).toBe('noindex');
+  expect(await home.text()).toMatch(/http-equiv="Content-Security-Policy" content="[^"]*script-src 'self' 'wasm-unsafe-eval' 'sha256-/);
 
   const asset = readdirSync('dist/_astro')[0]!;
   const hashed = await request.get(`${base}/_astro/${asset}`);

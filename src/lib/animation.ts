@@ -17,7 +17,7 @@ export async function firstFrame(input: Buffer, width: number): Promise<string> 
   const still = await sharp(input).resize({ width, withoutEnlargement: true }).webp().toBuffer();
   if (import.meta.env?.DEV) return `data:image/webp;base64,${still.toString('base64')}`;
   const name = `still.${createHash('sha256').update(still).digest('hex').slice(0, 16)}.webp`;
-  const folder = path.resolve('dist', '_astro');
+  const folder = path.resolve(process.env['WIKI_OUT'] || 'dist', '_astro');
   await mkdir(folder, { recursive: true });
   await writeFile(path.join(folder, name), still);
   return `${(import.meta.env?.BASE_URL ?? '/').replace(/\/$/, '')}/_astro/${name}`;

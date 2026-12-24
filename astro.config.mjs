@@ -23,6 +23,8 @@ for (const store of ['.astro/data-store.json', 'node_modules/.astro/data-store.j
 
 export default defineConfig({
   output: 'static',
+  // The public build goes beside the full one: see scripts/build-public.mjs.
+  outDir: process.env.WIKI_OUT || 'dist',
   // The build-time check measures a cold build without emptying the real cache.
   ...(process.env.WIKI_CACHE_DIR ? { cacheDir: process.env.WIKI_CACHE_DIR } : {}),
   trailingSlash: 'always',

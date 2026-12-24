@@ -1,15 +1,25 @@
-# Serves the published copy of the built site over plain HTTP. compose.yml
-# publishes this port on 127.0.0.1 only.
+# Serves the published copy of the built site over plain HTTP. The compose files
+# publish this port on 127.0.0.1 only; TLS belongs to whatever stands in front.
+# The script rules are in each page: see scripts/post/80-csp.mjs.
 {
 	admin off
 	auto_https off
 }
 
+(security) {
+	header {
+		-Server
+		Content-Security-Policy "frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Robots-Tag "{$ROBOTS_TAG:noindex}"
+	}
+}
+
 :8080 {
 	root * /srv/current
+	import security
 	encode zstd gzip
-	header -Server
-
 	# Files in _astro/ have a hash in their names, so they never change.
 	@hashed path /_astro/*
 	header @hashed Cache-Control "public, max-age=31536000, immutable"
@@ -18,9 +28,12 @@
 	@named not path /_astro/*
 	header @named Cache-Control "no-cache"
 
-	file_server
+	file_server {
+		precompressed br gzip
+	}
 
 	handle_errors {
+		import security
 		header Cache-Control "no-cache"
 		rewrite * /404.html
 		file_server
