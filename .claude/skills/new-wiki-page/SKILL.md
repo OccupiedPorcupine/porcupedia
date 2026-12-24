@@ -47,6 +47,7 @@ builtWith: [<item slugs>]
 related:
   - { project: <slug>, relation: <relation>, note: <optional> }
 categories: [<category slugs>]
+icon: ./favicon.svg
 ---
 
 **<Name>** is … (what it is and who it is for, in a few sentences)
@@ -61,6 +62,8 @@ categories: [<category slugs>]
 ```
 
 `sample-content/projects/paper-lantern/index.md` shows the fields in use.
+
+**Icon:** if the project has a favicon of its own, copy it beside `index.md` and point `icon` at it; otherwise delete the `icon` line. A framework's default, such as Vite's or Next.js's, is not the project's own. **Project icons** in `docs/CONTENT.md` says where to look and what to check.
 
 - Write plainly, for someone who has never seen the project. Use the words the project uses.
 - Leave out a section that has nothing to say. Use a table where it is clearer than prose, and add a section such as **Results** if the project has measured ones.
