@@ -140,3 +140,52 @@ test('an SVG works as a page image', async ({ page }) => {
   await loadImages(page);
   await expect(page.locator('.gallery img')).toHaveAttribute('src', /\.svg$/);
 });
+
+for (const [device, viewport] of [['desktop', { width: 1280, height: 800 }], ['phone', { width: 375, height: 700 }]] as const) {
+  test(`an opened picture closes by button, outside click and Escape on a ${device}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto(lantern);
+    const link = page.locator('.infobox a.media-link');
+    const dialog = page.getByRole('dialog', { name: 'Picture' });
+    const ways = [
+      () => dialog.getByRole('button', { name: 'Close' }).click(),
+      () => page.mouse.click(4, viewport.height - 4),
+      () => page.keyboard.press('Escape'),
+    ];
+    for (const close of ways) {
+      await link.click();
+      await expect(dialog.locator('img')).toHaveAttribute('src', /\/_astro\//);
+      await expect(dialog.getByRole('button', { name: 'Close' })).toBeInViewport();
+      await dialog.locator('img').click();
+      await expect(dialog).toBeVisible();
+      await close();
+      await expect(dialog).toHaveCount(0);
+      expect(new URL(page.url()).pathname).toBe(lantern);
+    }
+  });
+}
+
+test('under reduced motion a still animation can be played and stopped', async ({ browser, baseURL, request }) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce', baseURL: baseURL! });
+  const page = await context.newPage();
+  for (const [route, figure] of [[lantern, '.infobox'], [clock, '.article-body']] as const) {
+    await page.goto(route);
+    const frame = page.locator(`${figure} .media-frame`).first();
+    const frames = async () => {
+      const src = await frame.locator('img').evaluate((el: HTMLImageElement) => el.currentSrc);
+      return src ? (await sharp(await (await request.get(src)).body()).metadata()).pages ?? 1 : 0;
+    };
+    await frame.scrollIntoViewIfNeeded();
+    await expect.poll(frames).toBe(1);
+    await frame.getByRole('button', { name: 'Play GIF' }).click();
+    await expect.poll(frames).toBeGreaterThan(1);
+    await frame.getByRole('button', { name: 'Stop GIF' }).click();
+    await expect.poll(frames).toBe(1);
+  }
+  await context.close();
+});
+
+test('with motion allowed there is nothing to press', async ({ page }) => {
+  await page.goto(lantern);
+  await expect(page.locator('.media-play')).toBeHidden();
+});
