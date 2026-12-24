@@ -2,7 +2,7 @@
 // A page's own icon, or else its logo in a frame, or else the sprite for its slug.
 import { getImage } from 'astro:assets';
 import { readFile } from 'node:fs/promises';
-import { firstFrame, isAnimated } from '../lib/animation.ts';
+import { stillFrame, isAnimated } from '../lib/animation.ts';
 import { resolveContentDir } from '../lib/content-dir.ts';
 import { iconBody, spriteBox } from '../lib/icon.ts';
 import { findLogo } from '../lib/logo.ts';
@@ -23,7 +23,7 @@ const image = data.icon && (await getImage({ src: data.icon, width: Math.min(dat
 // An icon is too small to carry a GIF mark, so an animated one is drawn still.
 const file = (data.icon as { fsPath?: string } | undefined)?.fsPath;
 const input = file && /\.(gif|webp)$/i.test(file) ? await readFile(file) : undefined;
-const src = input && (await isAnimated(input)) ? await firstFrame(input, size * 2) : image?.src;
+const src = input && (await isAnimated(input)) ? await stillFrame(input, size * 2) : image?.src;
 const hasLogo =
   !image && findLogo(resolveContentDir(process.cwd()).dir, { slug, title: data.title, kind: data.kind }) !== undefined;
 ---

@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import { firstFrame, isAnimated } from '../lib/animation.ts';
+import { stillFrame, isAnimated } from '../lib/animation.ts';
 
 interface Props {
   src: ImageMetadata;
@@ -40,7 +40,7 @@ const shown = vector
 const width = Number(shown?.attributes['width'] ?? src.width);
 const height = Number(shown?.attributes['height'] ?? src.height);
 
-const still = animated && data ? await firstFrame(data, shownWidth) : undefined;
+const still = animated && data ? await stillFrame(data, shownWidth) : undefined;
 ---
 
 <figure class="media">

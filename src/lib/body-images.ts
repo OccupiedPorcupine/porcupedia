@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineMdastPlugin } from 'satteri';
-import { firstFrame, isAnimated } from './animation.ts';
+import { stillFrame, isAnimated } from './animation.ts';
 
 export const bodyImages = defineMdastPlugin({
   name: 'body-images',
@@ -41,12 +41,12 @@ async function finish(tag: string, source: string, linked: boolean): Promise<str
   if (!(await isAnimated(input))) return img;
   // An icon beside a link is only ever drawn still.
   if (/\sclass="icon"/.test(img)) {
-    return img.replace(/\ssrcset="[^"]*"/, '').replace(/\ssrc="[^"]*"/, ` src="${await firstFrame(input, 64)}"`);
+    return img.replace(/\ssrcset="[^"]*"/, '').replace(/\ssrc="[^"]*"/, ` src="${await stillFrame(input, 64)}"`);
   }
   const src = /\ssrc="([^"]*)"/.exec(img)![1]!;
   const width = Number(/\swidth="(\d+)"/.exec(img)![1]);
   const inside =
-    `<picture><source media="(prefers-reduced-motion: reduce)" srcset="${await firstFrame(input, width)}">${img}</picture>` +
+    `<picture><source media="(prefers-reduced-motion: reduce)" srcset="${await stillFrame(input, width)}">${img}</picture>` +
     '<span class="media-mark" aria-hidden="true">GIF</span>';
   // A link cannot hold a link: an image already in one only gets the still.
   return linked ? `<span class="media-link">${inside}</span>` : `<a class="media-link" href="${src}">${inside}</a>`;
